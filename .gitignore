@@ -33,3 +33,4 @@ test_dim.py
 # OS generated files
 .DS_Store
 Thumbs.db
+.pytest_cache/
