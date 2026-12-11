@@ -47,7 +47,7 @@ class Generated:
         return (self.input_tokens * price["input"] + self.output_tokens * price["output"]) / 1e6
 
 
-def _key(kind: str, model: str, payload: object) -> str:
+def cache_key(kind: str, model: str, payload: object) -> str:
     blob = json.dumps([kind, model, payload], sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -66,15 +66,22 @@ def _with_retries(call):
             time.sleep(wait)
 
 
+class CacheMiss(RuntimeError):
+    """Raised in offline mode when a call is not in the cache."""
+
+
 class Gemini:
-    def __init__(self, client=None, cache_path: Path = CACHE_PATH):
+    def __init__(self, client=None, cache_path: Path = CACHE_PATH, offline: bool = False):
         self._client = client
+        self.offline = offline
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(cache_path)
         self._db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value BLOB)")
 
     @property
     def client(self):
+        if self.offline:
+            raise CacheMiss("offline mode: this call is not in the cache")
         if self._client is None:  # only needs a key when something isn't cached
             from dotenv import load_dotenv
             from google import genai
@@ -82,6 +89,16 @@ class Gemini:
             load_dotenv()
             self._client = genai.Client()
         return self._client
+
+    def close(self) -> None:
+        self._db.close()
+
+    def copy_to(self, other: "Gemini", keys: list[str]) -> None:
+        for key in keys:
+            value = self._get(key)
+            if value is None:
+                raise CacheMiss(f"cannot copy {key[:12]}: not cached")
+            other._put(key, value)
 
     def _get(self, key: str):
         row = self._db.execute("SELECT value FROM cache WHERE key = ?", (key,)).fetchone()
@@ -93,7 +110,7 @@ class Gemini:
 
     def embed_documents(self, model: str, texts: list[str]) -> np.ndarray:
         """One row per text. Uncached texts are embedded in batches."""
-        keys = [_key("embed", model, t) for t in texts]
+        keys = [cache_key("embed", model, t) for t in texts]
         found = {k: v for k in set(keys) if (v := self._get(k)) is not None}
         todo = list(dict.fromkeys(t for t, k in zip(texts, keys) if k not in found))
         for start in range(0, len(todo), EMBED_BATCH):
@@ -102,14 +119,14 @@ class Gemini:
             resp = _with_retries(lambda: self.client.models.embed_content(model=model, contents=batch))
             for text, emb in zip(batch, resp.embeddings, strict=True):
                 vec = np.asarray(emb.values, dtype=np.float32).tobytes()
-                key = _key("embed", model, text)
+                key = cache_key("embed", model, text)
                 self._put(key, vec)
                 found[key] = vec
         return np.stack([np.frombuffer(found[k], dtype=np.float32) for k in keys])
 
     def embed_query(self, model: str, text: str) -> tuple[np.ndarray, float]:
         """One call per query, like the app, so the latency is realistic."""
-        key = _key("embed_query", model, text)
+        key = cache_key("embed_query", model, text)
         if (hit := self._get(key)) is not None:
             data = json.loads(hit)
             return np.asarray(data["vector"], dtype=np.float32), data["latency_s"]
@@ -122,7 +139,7 @@ class Gemini:
 
     def generate(self, model: str, prompt: str, settings: dict | None = None) -> Generated:
         """settings=None sends no config at all, exactly like the app."""
-        key = _key("generate", model, [prompt, settings])
+        key = cache_key("generate", model, [prompt, settings])
         if (hit := self._get(key)) is not None:
             return Generated(**json.loads(hit))
         kwargs = {}

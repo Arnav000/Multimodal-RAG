@@ -1,15 +1,18 @@
-fastapi
-uvicorn
-psycopg2-binary
-sqlalchemy
-pgvector
-google-genai
-PyMuPDF
-python-dotenv
-python-multipart
-numpy
-pyyaml
-pytest
-rank_bm25
-tiktoken
-matplotlib
+# Pinned to the versions the eval was built and tested with (Python 3.14).
+# App
+fastapi==0.167.0
+uvicorn==0.56.0
+psycopg2-binary==2.9.13
+sqlalchemy==2.1.10
+pgvector==0.5.1
+google-genai==3.9.0
+PyMuPDF==2.2
+python-dotenv==1.2.4
+python-multipart==0.0.34
+# Eval (python -m eval.*)
+numpy==2.5.5
+pyyaml==6.0.4
+rank_bm25==0.2.2
+tiktoken==0.14.0
+matplotlib==3.11.2
+pytest==9.2.0
