@@ -7,3 +7,6 @@ google-genai
 PyMuPDF
 python-dotenv
 python-multipart
+numpy
+pyyaml
+pytest

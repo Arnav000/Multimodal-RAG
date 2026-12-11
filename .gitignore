@@ -34,3 +34,4 @@ test_dim.py
 .DS_Store
 Thumbs.db
 .pytest_cache/
+eval/.cache/

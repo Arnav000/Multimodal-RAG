@@ -4,6 +4,7 @@ import psycopg2
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
+from rag import EMBED_MODEL, chunk_text
 
 load_dotenv()
 
@@ -27,16 +28,6 @@ def create_connection():
         user=DB_USER,
         password=DB_PASS
     )
-
-def chunk_text(text, chunk_size=500, overlap=50):
-    chunks = []
-    start = 0
-    text_len = len(text)
-    while start < text_len:
-        end = start + chunk_size
-        chunks.append(text[start:end])
-        start += chunk_size - overlap
-    return chunks
 
 def extract_pdf_content(pdf_path, image_output_dir="images"):
     """Extracts text and images from a PDF."""
@@ -88,7 +79,7 @@ def extract_pdf_content(pdf_path, image_output_dir="images"):
 
 def embed_text(text):
     response = client.models.embed_content(
-        model='gemini-embedding-001',
+        model=EMBED_MODEL,
         contents=text,
     )
     return response.embeddings[0].values

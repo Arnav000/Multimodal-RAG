@@ -193,11 +193,11 @@ def validate(path: Path = QUESTIONS_PATH, corpus: Corpus | None = None) -> Repor
     return Report(errors, warnings, questions)
 
 
-def load_questions(split: str, path: Path = QUESTIONS_PATH) -> list[Question]:
+def load_questions(split: str, path: Path = QUESTIONS_PATH, corpus: Corpus | None = None) -> list[Question]:
     """Questions for one split, EXAMPLE_* rows excluded. Refuses an invalid file."""
-    report = validate(path)
+    report = validate(path, corpus)
     if not report.ok:
-        raise ValueError(f"{path} is invalid; run `python -m eval.schema`.")
+        raise ValueError(f"{path} is invalid: {report.errors[0]} (run `python -m eval.schema` for all errors)")
     return [q for q in report.questions if q.split == split]
 
 

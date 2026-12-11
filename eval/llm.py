@@ -1,0 +1,146 @@
+"""Gemini calls for the eval, cached on disk so reruns are free and deterministic.
+
+Every call is keyed by a hash of (kind, model, input, settings). A cached
+result also stores the latency measured when the call was really made, so
+latency stats survive reruns instead of collapsing to cache-read time.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+
+CACHE_PATH = Path(__file__).resolve().parent / ".cache" / "llm.sqlite"
+EMBED_BATCH = 100
+RETRYABLE = {429, 500, 502, 503, 504}
+MAX_ATTEMPTS = 8  # free-tier embedding hits per-minute limits often
+
+# USD per 1M tokens, Gemini API paid tier, standard (non-batch) list prices,
+# read from https://aistudio.google.com/docs/pricing on 2026-12-12.
+# Both flash prices double on 2027-01-01 ($1.50 in / $7.50 out); update then.
+# Free-tier usage costs nothing; these give the "what it would cost" estimate.
+PRICES = {
+    "gemini-3.6-flash": {"input": 0.75, "output": 3.75},
+    "gemini-3.8-flash": {"input": 0.75, "output": 3.75},
+    "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
+}
+
+
+@dataclass(frozen=True)
+class Generated:
+    text: str
+    model_version: str
+    input_tokens: int
+    output_tokens: int  # includes thinking tokens, which are billed as output
+    latency_s: float
+
+    def cost_usd(self, model: str) -> float | None:
+        price = PRICES.get(model)
+        if price is None:
+            return None
+        return (self.input_tokens * price["input"] + self.output_tokens * price["output"]) / 1e6
+
+
+def _key(kind: str, model: str, payload: object) -> str:
+    blob = json.dumps([kind, model, payload], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def _with_retries(call):
+    from google.genai import errors
+
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return call()
+        except errors.APIError as e:
+            if e.code not in RETRYABLE or attempt == MAX_ATTEMPTS - 1:
+                raise
+            wait = min(60, 2 ** (attempt + 2))
+            print(f"  Gemini {e.code}, retrying in {wait}s ({attempt + 1}/{MAX_ATTEMPTS - 1})")
+            time.sleep(wait)
+
+
+class Gemini:
+    def __init__(self, client=None, cache_path: Path = CACHE_PATH):
+        self._client = client
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        self._db = sqlite3.connect(cache_path)
+        self._db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value BLOB)")
+
+    @property
+    def client(self):
+        if self._client is None:  # only needs a key when something isn't cached
+            from dotenv import load_dotenv
+            from google import genai
+
+            load_dotenv()
+            self._client = genai.Client()
+        return self._client
+
+    def _get(self, key: str):
+        row = self._db.execute("SELECT value FROM cache WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
+
+    def _put(self, key: str, value) -> None:
+        self._db.execute("INSERT OR REPLACE INTO cache VALUES (?, ?)", (key, value))
+        self._db.commit()
+
+    def embed_documents(self, model: str, texts: list[str]) -> np.ndarray:
+        """One row per text. Uncached texts are embedded in batches."""
+        keys = [_key("embed", model, t) for t in texts]
+        found = {k: v for k in set(keys) if (v := self._get(k)) is not None}
+        todo = list(dict.fromkeys(t for t, k in zip(texts, keys) if k not in found))
+        for start in range(0, len(todo), EMBED_BATCH):
+            batch = todo[start : start + EMBED_BATCH]
+            print(f"  embedding chunks {start + 1}-{start + len(batch)} of {len(todo)} uncached")
+            resp = _with_retries(lambda: self.client.models.embed_content(model=model, contents=batch))
+            for text, emb in zip(batch, resp.embeddings, strict=True):
+                vec = np.asarray(emb.values, dtype=np.float32).tobytes()
+                key = _key("embed", model, text)
+                self._put(key, vec)
+                found[key] = vec
+        return np.stack([np.frombuffer(found[k], dtype=np.float32) for k in keys])
+
+    def embed_query(self, model: str, text: str) -> tuple[np.ndarray, float]:
+        """One call per query, like the app, so the latency is realistic."""
+        key = _key("embed_query", model, text)
+        if (hit := self._get(key)) is not None:
+            data = json.loads(hit)
+            return np.asarray(data["vector"], dtype=np.float32), data["latency_s"]
+        start = time.perf_counter()
+        resp = _with_retries(lambda: self.client.models.embed_content(model=model, contents=text))
+        latency = time.perf_counter() - start
+        vector = resp.embeddings[0].values
+        self._put(key, json.dumps({"vector": vector, "latency_s": latency}))
+        return np.asarray(vector, dtype=np.float32), latency
+
+    def generate(self, model: str, prompt: str, settings: dict | None = None) -> Generated:
+        """settings=None sends no config at all, exactly like the app."""
+        key = _key("generate", model, [prompt, settings])
+        if (hit := self._get(key)) is not None:
+            return Generated(**json.loads(hit))
+        kwargs = {}
+        if settings is not None:
+            from google.genai import types
+
+            kwargs["config"] = types.GenerateContentConfig(**settings)
+        start = time.perf_counter()
+        resp = _with_retries(
+            lambda: self.client.models.generate_content(model=model, contents=prompt, **kwargs)
+        )
+        usage = resp.usage_metadata
+        result = Generated(
+            text=resp.text or "",
+            model_version=resp.model_version or model,
+            input_tokens=usage.prompt_token_count or 0,
+            output_tokens=(usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0),
+            latency_s=time.perf_counter() - start,
+        )
+        self._put(key, json.dumps(asdict(result)))
+        return result

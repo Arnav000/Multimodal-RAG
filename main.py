@@ -3,6 +3,7 @@ import shutil
 import psycopg2
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from ingest import process_and_ingest
+from rag import EMBED_MODEL, GENERATION_MODEL, TOP_K, build_context, build_prompt
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from google import genai
@@ -52,7 +53,7 @@ class ChatResponse(BaseModel):
 
 def embed_query(query_text: str):
     response = client.models.embed_content(
-        model='gemini-embedding-001',
+        model=EMBED_MODEL,
         contents=query_text,
     )
     return response.embeddings[0].values
@@ -86,9 +87,9 @@ def ask_question(req: ChatRequest):
             FROM documents
             WHERE embedding IS NOT NULL
             ORDER BY embedding <=> %s::vector
-            LIMIT 5;
+            LIMIT %s;
             """,
-            (query_vector, query_vector)
+            (query_vector, query_vector, TOP_K)
         )
         
         results = cursor.fetchall()
@@ -97,38 +98,18 @@ def ask_question(req: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database search failed: {e}")
 
-    # Step 3: Format Context and Images
-    context_texts = []
-    sources = []
-    
-    for i, row in enumerate(results, 1):
-        c_type, text_content, img_path, filename, sim = row
-        
-        if c_type == "text":
-            context_texts.append(f"Source {i} ({filename}):\n{text_content}\n")
-            sources.append(SourceItem(content_type="text", content=text_content, filename=filename, similarity=float(sim)))
-        else:
-            # If we had image vectors, we'd add the image file path to the prompt context for Gemini 1.5/2.5
-            pass
-
-    joined_context = "\n---\n".join(context_texts)
+    # Step 3: Format Context (only text rows have embeddings, so only text rows are returned)
+    sources = [
+        SourceItem(content_type="text", content=text_content, filename=filename, similarity=float(sim))
+        for c_type, text_content, img_path, filename, sim in results
+        if c_type == "text"
+    ]
+    prompt = build_prompt(build_context([(s.filename, s.content) for s in sources]), req.query)
 
     # Step 4: Generate Answer with Gemini
-    prompt = f"""
-You are a helpful assistant answering a user's question based strictly on the provided context retrieved from a database.
-Do not make up facts. If the answer is not in the context, say "I don't know based on the provided documents."
-
-CONTEXT:
-{joined_context}
-
-USER QUESTION:
-{req.query}
-"""
-    
     try:
-        # We use gemini-1.5-flash or gemini-2.5-flash 
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model=GENERATION_MODEL,
             contents=prompt,
         )
         answer = response.text
