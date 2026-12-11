@@ -37,6 +37,7 @@ def write_result(results_dir, config, split, records, retrieval_only=False, limi
         "models": ["gen", "judge"], "corpus_chunks": 10,
         "aggregates": aggregate(records, 5, retrieval_only), "questions": records,
     }
-    path = results_dir / f"{config}__{split}.json"
+    suffix = (f"__limit{limit}" if limit else "") + ("__retrieval" if retrieval_only else "")
+    path = results_dir / f"{config}__{split}{suffix}.json"
     path.write_text(json.dumps(result), encoding="utf-8")
     return path
