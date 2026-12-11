@@ -52,6 +52,10 @@ def cache_key(kind: str, model: str, payload: object) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
+class DailyQuotaExceeded(RuntimeError):
+    """A per-day quota: retrying within minutes cannot help."""
+
+
 def _with_retries(call):
     from google.genai import errors
 
@@ -59,6 +63,11 @@ def _with_retries(call):
         try:
             return call()
         except errors.APIError as e:
+            if "per day" in str(e).lower():
+                raise DailyQuotaExceeded(
+                    "Gemini free-tier daily quota used up (embeddings: 1,000 requests/day, one per chunk). "
+                    "Everything finished so far is cached; rerun the same command after the quota resets."
+                ) from e
             if e.code not in RETRYABLE or attempt == MAX_ATTEMPTS - 1:
                 raise
             wait = min(60, 2 ** (attempt + 2))

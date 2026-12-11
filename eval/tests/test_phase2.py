@@ -162,3 +162,25 @@ def test_bad_gold_page_fails_before_any_api_call(setup, tmp_path):
     with pytest.raises(ValueError, match="page is 99"):
         run.main(setup.args + ["--split", "dev"])
     assert setup.fake.calls == {"embed": 0, "generate": 0}
+
+
+def test_daily_quota_stops_at_once_and_keeps_cache(setup, monkeypatch):
+    from google.genai import errors
+
+    import eval.llm
+
+    monkeypatch.setattr(eval.llm.time, "sleep", lambda s: pytest.fail("should not retry a daily quota"))
+    real = setup.fake.embed_content
+
+    def embed(model, contents):
+        if isinstance(contents, str):  # chunk batch succeeds, then the query hits the daily cap
+            raise errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                                     "message": "Embed content requests per day limit exceeded"}})
+        return real(model, contents)
+
+    monkeypatch.setattr(setup.fake, "embed_content", embed)
+    assert run.main(setup.args + ["--split", "dev"]) == 1
+    calls = setup.fake.calls["embed"]
+    monkeypatch.setattr(setup.fake, "embed_content", real)
+    assert run.main(setup.args + ["--split", "dev"]) == 0
+    assert setup.fake.calls["embed"] == calls + 3  # chunks came from the cache; only the 3 queries were new

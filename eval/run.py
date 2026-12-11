@@ -24,7 +24,7 @@ from eval import metrics
 from eval.config import Config, load_config
 from eval.corpus import DEFAULT_PDF_DIR, Corpus, load_corpus, make_chunker
 from eval.judge import judge
-from eval.llm import Gemini, Generated
+from eval.llm import DailyQuotaExceeded, Gemini, Generated
 from eval.retrieval import Retriever
 from eval.schema import QUESTIONS_PATH, Question, load_questions
 
@@ -212,11 +212,15 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     llm = Gemini()
-    retriever = build_retriever(config, llm, corpus)
-    records = []
-    for i, q in enumerate(questions, 1):
-        print(f"[{i}/{len(questions)}] {q.id}")
-        records.append(evaluate(q, config, retriever, llm, args.retrieval_only))
+    try:
+        retriever = build_retriever(config, llm, corpus)
+        records = []
+        for i, q in enumerate(questions, 1):
+            print(f"[{i}/{len(questions)}] {q.id}")
+            records.append(evaluate(q, config, retriever, llm, args.retrieval_only))
+    except DailyQuotaExceeded as e:
+        print(f"STOPPED: {e}")
+        return 1
 
     result = {
         "config": json.loads(json.dumps(config, default=lambda o: o.__dict__)),
