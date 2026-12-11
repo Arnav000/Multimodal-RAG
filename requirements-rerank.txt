@@ -1,0 +1,4 @@
+# Only for the rerank configs (hybrid_rerank, hybrid_rerank_refuse). Pulls in torch.
+# CI does not install this.
+-r requirements.txt
+sentence-transformers

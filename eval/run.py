@@ -22,10 +22,10 @@ from pathlib import Path
 import rag
 from eval import metrics
 from eval.config import Config, load_config
-from eval.corpus import DEFAULT_PDF_DIR, Corpus, load_corpus
+from eval.corpus import DEFAULT_PDF_DIR, Corpus, load_corpus, make_chunker
 from eval.judge import judge
-from eval.llm import Gemini
-from eval.retrieval import VectorIndex
+from eval.llm import Gemini, Generated
+from eval.retrieval import Retriever
 from eval.schema import QUESTIONS_PATH, Question, load_questions
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -58,15 +58,22 @@ def test_split_refusal(config: Config, args: argparse.Namespace) -> str | None:
     return None
 
 
-def build_index(config: Config, llm: Gemini, corpus: Corpus) -> VectorIndex:
+def build_retriever(config: Config, llm: Gemini, corpus: Corpus) -> Retriever:
     vectors = llm.embed_documents(config.embedding.model, [ch.text for ch in corpus.chunks])
-    return VectorIndex(corpus.chunks, vectors)
+    return Retriever(config, corpus.chunks, vectors)
 
 
-def evaluate(q: Question, config: Config, index: VectorIndex, llm: Gemini, retrieval_only: bool) -> dict:
+def threshold_refusal(config: Config, hits) -> bool:
+    if config.refusal is None:
+        return False
+    return not hits or hits[0].score < config.refusal.min_rerank_score
+
+
+def evaluate(q: Question, config: Config, retriever: Retriever, llm: Gemini, retrieval_only: bool) -> dict:
     query_vector, embed_s = llm.embed_query(config.embedding.model, q.question)
     start = time.perf_counter()
-    hits = index.search(query_vector, config.retrieval.k)
+    hits = retriever.retrieve(q.question, query_vector)
+    # Embedding API time + local search (+ BM25, fusion and reranking when configured).
     retrieval_s = embed_s + (time.perf_counter() - start)
 
     k = config.retrieval.k
@@ -84,6 +91,8 @@ def evaluate(q: Question, config: Config, index: VectorIndex, llm: Gemini, retri
         "retrieval": None,
         "latency": {"retrieval_s": retrieval_s},
     }
+    if config.rerank:
+        record["top_rerank_score"] = hits[0].score if hits else None
     if q.answerable:
         gold = {(g.doc, g.page) for g in q.gold_pages}
         record["retrieval"] = {
@@ -97,16 +106,21 @@ def evaluate(q: Question, config: Config, index: VectorIndex, llm: Gemini, retri
 
     context = rag.build_context([(h.chunk.doc, h.chunk.text) for h in hits])
     gen_settings = None if config.generation.temperature is None else {"temperature": config.generation.temperature}
-    answer = llm.generate(config.generation.model, rag.build_prompt(context, q.question), gen_settings)
+    refused_by_threshold = threshold_refusal(config, hits)
+    if refused_by_threshold:  # answer without calling the LLM
+        answer = Generated(rag.REFUSAL_TEXT, model_version="", input_tokens=0, output_tokens=0, latency_s=0.0)
+    else:
+        answer = llm.generate(config.generation.model, rag.build_prompt(context, q.question), gen_settings)
     verdict, judge_out = judge(llm, config.judge, q.question, q.gold_answer, context, answer.text)
     record.update(
         answer=answer.text,
         refusal_phrase_present=rag.REFUSAL_TEXT.lower() in answer.text.lower(),
+        refused_by_threshold=refused_by_threshold,
         judge={**verdict.__dict__, "score": verdict.score},
         models={"generation": answer.model_version, "judge": judge_out.model_version},
         tokens={"input": answer.input_tokens, "output": answer.output_tokens},
         cost_usd={
-            "generation": answer.cost_usd(config.generation.model),
+            "generation": 0.0 if refused_by_threshold else answer.cost_usd(config.generation.model),
             "judge": judge_out.cost_usd(config.judge.model),
         },
     )
@@ -184,8 +198,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"REFUSED: {refusal}")
         return 1
 
+    if config.refusal and config.refusal.min_rerank_score is None:
+        print(f"REFUSED: {config.name} has no refusal threshold yet; run `python -m eval.tune_refusal`.")
+        return 1
+
     c = config.chunking
-    corpus = load_corpus(args.pdf_dir, lambda text: rag.chunk_text(text, c.size, c.overlap))
+    corpus = load_corpus(args.pdf_dir, make_chunker(c.unit, c.size, c.overlap))
     print(f"Corpus: {len(corpus.page_counts)} PDFs, {len(corpus.chunks)} chunks")
     # Checked against the corpus before any paid call, so a typo'd gold page fails here.
     questions = load_questions(args.split, args.questions, corpus)[: args.limit]
@@ -194,11 +212,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     llm = Gemini()
-    index = build_index(config, llm, corpus)
+    retriever = build_retriever(config, llm, corpus)
     records = []
     for i, q in enumerate(questions, 1):
         print(f"[{i}/{len(questions)}] {q.id}")
-        records.append(evaluate(q, config, index, llm, args.retrieval_only))
+        records.append(evaluate(q, config, retriever, llm, args.retrieval_only))
 
     result = {
         "config": json.loads(json.dumps(config, default=lambda o: o.__dict__)),
@@ -207,8 +225,8 @@ def main(argv: list[str] | None = None) -> int:
         "limit": args.limit,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "git": git_state(),
-        "models": sorted({v for r in records for v in r.get("models", {}).values()}),
-        "corpus_chunks": len(index.chunks),
+        "models": sorted({v for r in records for v in r.get("models", {}).values() if v}),
+        "corpus_chunks": len(retriever.chunks),
         "aggregates": aggregate(records, config.retrieval.k, args.retrieval_only),
         "questions": records,
     }

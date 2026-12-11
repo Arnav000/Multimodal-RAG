@@ -10,3 +10,6 @@ python-multipart
 numpy
 pyyaml
 pytest
+rank_bm25
+tiktoken
+matplotlib

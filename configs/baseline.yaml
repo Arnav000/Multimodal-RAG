@@ -1,5 +1,7 @@
 # The app exactly as it runs today (values must match rag.py; a test enforces it).
 name: baseline
+parent: null
+change: "the current app, unchanged"
 chunking:
   unit: chars        # rag.chunk_text splits by characters, not tokens
   size: 500

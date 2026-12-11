@@ -78,3 +78,37 @@ def load_corpus(pdf_dir: Path = DEFAULT_PDF_DIR, chunker: Chunker = rag.chunk_te
         page_counts[pdf.name] = len(pages)
         chunks.extend(chunk_pages(pdf.name, pages, chunker))
     return Corpus(pdf_dir, page_counts, chunks)
+
+
+def token_chunker(size: int, overlap: int) -> Chunker:
+    """Windows of `size` tiktoken cl100k_base tokens, `overlap` tokens shared.
+
+    Slices the page's UTF-8 bytes at token boundaries, so chunk text is exactly
+    the original text (a character split across a boundary is dropped at the edge).
+    """
+    import tiktoken
+
+    enc = tiktoken.get_encoding("cl100k_base")
+
+    def chunk(text: str) -> list[str]:
+        tokens = enc.encode(text, disallowed_special=())
+        offsets = [0]
+        for t in tokens:
+            offsets.append(offsets[-1] + len(enc.decode_single_token_bytes(t)))
+        raw = text.encode("utf-8")
+        step = size - overlap
+        return [
+            raw[offsets[start] : offsets[min(start + size, len(tokens))]].decode("utf-8", errors="ignore")
+            # Stop once a window reaches the end, so no chunk is just a copy of the last overlap.
+            for start in range(0, max(len(tokens) - overlap, 1), step)
+        ]
+
+    return chunk
+
+
+def make_chunker(unit: str, size: int, overlap: int) -> Chunker:
+    if unit == "chars":
+        return lambda text: rag.chunk_text(text, size, overlap)
+    if unit == "tokens":
+        return token_chunker(size, overlap)
+    raise ValueError(f"unknown chunking unit {unit!r}")

@@ -1,0 +1,26 @@
+# One change vs hybrid_bm25: rescore the top 20 fused chunks with a cross-encoder, keep the top 5.
+# If hybrid_bm25 did not beat its parent on dev, set parent to that config and copy its retrieval block.
+name: hybrid_rerank
+parent: hybrid_bm25
+change: "cross-encoder rerank of top 20 to top 5"
+chunking:
+  unit: chars
+  size: 500
+  overlap: 50
+embedding:
+  model: gemini-embedding-001
+retrieval:
+  method: hybrid
+  k: 5
+  depth: 50
+  rrf_k: 60
+rerank:
+  model: BAAI/bge-reranker-base
+  candidates: 20
+generation:
+  model: gemini-3.6-flash
+  temperature: null
+judge:
+  model: gemini-3.8-flash
+  temperature: 0
+  seed: 0

@@ -1,0 +1,29 @@
+# One change vs hybrid_rerank: answer "I don't know" without calling the LLM
+# when the best reranker score is below a threshold tuned on dev only:
+#   python -m eval.tune_refusal --config hybrid_rerank --write
+name: hybrid_rerank_refuse
+parent: hybrid_rerank
+change: "refuse when top reranker score is below a dev-tuned threshold"
+chunking:
+  unit: chars
+  size: 500
+  overlap: 50
+embedding:
+  model: gemini-embedding-001
+retrieval:
+  method: hybrid
+  k: 5
+  depth: 50
+  rrf_k: 60
+rerank:
+  model: BAAI/bge-reranker-base
+  candidates: 20
+refusal:
+  min_rerank_score: null   # not tuned yet
+generation:
+  model: gemini-3.6-flash
+  temperature: null
+judge:
+  model: gemini-3.8-flash
+  temperature: 0
+  seed: 0

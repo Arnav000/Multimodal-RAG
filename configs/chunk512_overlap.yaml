@@ -1,0 +1,21 @@
+# One change vs baseline: 512-token chunks with 64-token (12.5%) overlap instead of 500 characters.
+# Chunks still never cross a page, so gold (doc, page) labels stay valid.
+name: chunk512_overlap
+parent: baseline
+change: "512-token chunks, 64-token overlap"
+chunking:
+  unit: tokens       # tiktoken cl100k_base, a stand-in for Gemini's tokenizer
+  size: 512
+  overlap: 64
+embedding:
+  model: gemini-embedding-001
+retrieval:
+  method: vector
+  k: 5
+generation:
+  model: gemini-3.6-flash
+  temperature: null
+judge:
+  model: gemini-3.8-flash
+  temperature: 0
+  seed: 0

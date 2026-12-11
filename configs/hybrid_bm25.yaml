@@ -1,0 +1,24 @@
+# One change vs its parent: BM25 + vector search fused with reciprocal rank fusion.
+# Parent is baseline. If chunk512_overlap beats baseline on dev, set parent to
+# chunk512_overlap and copy its chunking block here, so this stays one change.
+name: hybrid_bm25
+parent: baseline
+change: "BM25 + vector, reciprocal rank fusion"
+chunking:
+  unit: chars
+  size: 500
+  overlap: 50
+embedding:
+  model: gemini-embedding-001
+retrieval:
+  method: hybrid
+  k: 5
+  depth: 50          # top 50 from each retriever go into fusion
+  rrf_k: 60          # standard RRF constant (Cormack et al., 2009)
+generation:
+  model: gemini-3.6-flash
+  temperature: null
+judge:
+  model: gemini-3.8-flash
+  temperature: 0
+  seed: 0
