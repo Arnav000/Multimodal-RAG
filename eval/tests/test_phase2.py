@@ -184,3 +184,27 @@ def test_daily_quota_stops_at_once_and_keeps_cache(setup, monkeypatch):
     monkeypatch.setattr(setup.fake, "embed_content", real)
     assert run.main(setup.args + ["--split", "dev"]) == 0
     assert setup.fake.calls["embed"] == calls + 3  # chunks came from the cache; only the 3 queries were new
+
+
+def test_judge_reply_with_trailing_fence_parses():
+    from eval.judge import parse_verdict
+
+    text = ' {"refused": false, "correctness": "correct", "faithful": true, "unsupported_claim": "", "reason": "ok"}\n```'
+    assert parse_verdict(text, "gold").correctness == "correct"
+
+
+def test_network_error_is_retried(monkeypatch):
+    import httpx2
+
+    import eval.llm
+
+    monkeypatch.setattr(eval.llm.time, "sleep", lambda s: None)
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise httpx2.ConnectError("getaddrinfo failed")
+        return "ok"
+
+    assert eval.llm._with_retries(flaky) == "ok" and len(calls) == 3

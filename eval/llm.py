@@ -58,6 +58,7 @@ class DailyQuotaExceeded(RuntimeError):
 
 
 def _with_retries(call):
+    import httpx2
     from google.genai import errors
 
     waited, attempt = 0, 0
@@ -79,6 +80,14 @@ def _with_retries(call):
             attempt += 1
             waited += wait
             print(f"  Gemini {e.code}, retrying in {wait}s (waited {waited - wait}s of {RETRY_BUDGET_S}s)")
+            time.sleep(wait)
+        except httpx2.TransportError as e:  # network drop (DNS, reset, timeout): same budget
+            wait = min(60, 2 ** (attempt + 2))
+            if waited + wait > RETRY_BUDGET_S:
+                raise
+            attempt += 1
+            waited += wait
+            print(f"  network error ({type(e).__name__}), retrying in {wait}s")
             time.sleep(wait)
 
 

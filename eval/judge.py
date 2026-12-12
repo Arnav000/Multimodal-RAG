@@ -78,7 +78,11 @@ class Verdict:
 
 
 def parse_verdict(text: str, gold_answer: str) -> Verdict:
-    data = json.loads(text)
+    # Read the first JSON object; some judge models append a stray ``` fence after it.
+    start = text.find("{")
+    if start < 0:
+        raise ValueError(f"judge returned no JSON object: {text[:200]!r}")
+    data, _ = json.JSONDecoder().raw_decode(text, start)
     verdict = Verdict(**{k: data[k] for k in SCHEMA["required"]})
     if verdict.correctness not in CORRECTNESS_SCORE:
         raise ValueError(f"judge returned correctness {verdict.correctness!r}")
