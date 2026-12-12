@@ -6,7 +6,7 @@ This repository contains a full-stack Multimodal Retrieval-Augmented Generation 
 
 - **Document Ingestion:** Processes PDF files extracting text (and theoretically images) chunks.
 - **Vector Search:** Converts text into embeddings (via `gemini-embedding-001`) and performs fast similarity searches using `pgvector`.
-- **Chat API:** Uses context mapped from vector searches to answer user queries with `gemini-3.6-flash`.
+- **Chat API:** Uses context mapped from vector searches to answer user queries with `gemini-3.5-flash-lite`.
 - **Frontend UI:** Interactive Chat and Document uploading natively in `index.html`.
 
 ## Working

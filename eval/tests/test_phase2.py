@@ -123,7 +123,7 @@ def test_full_run_writes_results_and_reruns_from_cache(setup):
     assert agg["answer"]["refusal_on_unanswerable"]["display"] == "1/1 (100.0%)"
     assert agg["answer"]["correct"]["hits"] == 3
     assert result["questions"][2]["retrieval"] is None
-    assert result["questions"][0]["cost_usd"]["generation"] == pytest.approx((1000 * 0.75 + 150 * 3.75) / 1e6)  # gemini-3.6-flash
+    assert result["questions"][0]["cost_usd"]["generation"] == pytest.approx((1000 * 0.30 + 150 * 2.50) / 1e6)  # gemini-3.5-flash-lite
     assert set(result["git"]) == {"commit", "dirty"}
 
     calls = dict(setup.fake.calls)

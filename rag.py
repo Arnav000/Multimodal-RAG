@@ -7,7 +7,7 @@ so it imports cleanly without a key.
 
 EMBED_MODEL = "gemini-embedding-001"
 # gemini-2.5-flash was retired for new API keys (404) in 2026.
-GENERATION_MODEL = "gemini-3.6-flash"
+GENERATION_MODEL = "gemini-3.5-flash-lite"  # free tier: 500 requests/day (gemini-3.6-flash allows 20)
 TOP_K = 5
 REFUSAL_TEXT = "I don't know based on the provided documents."
 

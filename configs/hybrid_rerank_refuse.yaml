@@ -21,7 +21,7 @@ rerank:
 refusal:
   min_rerank_score: null   # not tuned yet
 generation:
-  model: gemini-3.6-flash
+  model: gemini-3.5-flash-lite   # gemini-3.6-flash: free tier allows only 20 requests/day
   temperature: null
 judge:
   model: gemma-4-31b-it   # gemini-3.8-flash: free tier allows only 20 requests/day
