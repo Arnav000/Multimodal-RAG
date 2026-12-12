@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import time
 from dataclasses import asdict, dataclass
@@ -64,9 +65,12 @@ def _with_retries(call):
             return call()
         except errors.APIError as e:
             if "per day" in str(e).lower():
+                limit = re.search(r"metric: ([^,]+), limit: (\d+), model: ([\w.-]+)", str(e))
+                which = f"{limit.group(3)} allows {limit.group(2)} requests/day ({limit.group(1)})" if limit else "a per-day limit"
+                retry = re.search(r"retry in ((?:\d+h)?(?:\d+m)?)", str(e))
                 raise DailyQuotaExceeded(
-                    "Gemini free-tier daily quota used up (embeddings: 1,000 requests/day, one per chunk). "
-                    "Everything finished so far is cached; rerun the same command after the quota resets."
+                    f"Gemini daily quota used up: {which}. Everything finished so far is cached; "
+                    f"rerun the same command {'in ' + retry.group(1) if retry else 'after the quota resets'}."
                 ) from e
             if e.code not in RETRYABLE or attempt == MAX_ATTEMPTS - 1:
                 raise
