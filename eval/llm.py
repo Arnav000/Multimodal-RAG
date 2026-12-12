@@ -20,7 +20,7 @@ import numpy as np
 CACHE_PATH = Path(__file__).resolve().parent / ".cache" / "llm.sqlite"
 EMBED_BATCH = 100
 RETRYABLE = {429, 500, 502, 503, 504}
-MAX_ATTEMPTS = 8  # free-tier embedding hits per-minute limits often
+RETRY_BUDGET_S = 20 * 60  # free-tier models hit per-minute limits and overload (503) bursts lasting minutes
 
 # USD per 1M tokens, Gemini API paid tier, standard (non-batch) list prices,
 # read from https://aistudio.google.com/docs/pricing on 2026-12-12.
@@ -60,7 +60,8 @@ class DailyQuotaExceeded(RuntimeError):
 def _with_retries(call):
     from google.genai import errors
 
-    for attempt in range(MAX_ATTEMPTS):
+    waited, attempt = 0, 0
+    while True:
         try:
             return call()
         except errors.APIError as e:
@@ -72,10 +73,12 @@ def _with_retries(call):
                     f"Gemini daily quota used up: {which}. Everything finished so far is cached; "
                     f"rerun the same command {'in ' + retry.group(1) if retry else 'after the quota resets'}."
                 ) from e
-            if e.code not in RETRYABLE or attempt == MAX_ATTEMPTS - 1:
-                raise
             wait = min(60, 2 ** (attempt + 2))
-            print(f"  Gemini {e.code}, retrying in {wait}s ({attempt + 1}/{MAX_ATTEMPTS - 1})")
+            if e.code not in RETRYABLE or waited + wait > RETRY_BUDGET_S:
+                raise
+            attempt += 1
+            waited += wait
+            print(f"  Gemini {e.code}, retrying in {wait}s (waited {waited - wait}s of {RETRY_BUDGET_S}s)")
             time.sleep(wait)
 
 
