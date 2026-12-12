@@ -84,3 +84,22 @@ def test_error_analysis_suggests_and_summarizes(results):
     assert sum(out["by_category"].values()) == 10
     assert out["question_fixes"] == [{"id": rows[0]["id"], "fix": "gold page was off by one"}]
     assert "## Error analysis (hybrid_bm25, dev, 10 failures)" in report.build(None)
+
+
+def test_report_compares_runner_up_when_baseline_is_best(tmp_path, monkeypatch):
+    import eval.report as report
+
+    def run(score):
+        agg = {"questions": 2, "answer": {"mean_score": score}}
+        return {"aggregates": agg, "questions": []}
+
+    monkeypatch.setattr(report, "load_runs", lambda split: {"baseline": run(1.0), "hybrid_bm25": run(0.5)} if split == "dev" else {})
+    monkeypatch.setattr(report, "config_order", lambda: ["baseline", "hybrid_bm25"])
+    seen = {}
+    monkeypatch.setattr(report, "ablation_table", lambda runs, order: "")
+    monkeypatch.setattr(report, "type_table", lambda b, s, name: seen.setdefault("table", name))
+    monkeypatch.setattr(report, "chart", lambda b, s, name, path: seen.setdefault("chart", name))
+    monkeypatch.setattr(report, "RESULTS_DIR", tmp_path)
+    out = report.build(None)
+    assert seen == {"table": "hybrid_bm25", "chart": "hybrid_bm25"}
+    assert "baseline vs hybrid_bm25 (best change)" in out
