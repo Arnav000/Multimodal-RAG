@@ -51,7 +51,7 @@ def test_chunks_match_production_ingestion(pdf_dir, tmp_path, monkeypatch):
 def test_template_rows_are_valid_and_skipped():
     report = validate()
     assert report.ok, report.errors
-    assert report.questions == []
+    assert not any(q.is_example for q in report.questions)
 
 
 def test_valid_file_passes_corpus_check(pdf_dir, tmp_path):
