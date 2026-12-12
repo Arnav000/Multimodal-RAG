@@ -16,6 +16,6 @@ generation:
   model: gemini-3.6-flash
   temperature: null
 judge:
-  model: gemini-3.8-flash
+  model: gemma-4-31b-it   # gemini-3.8-flash: free tier allows only 20 requests/day
   temperature: 0
   seed: 0
