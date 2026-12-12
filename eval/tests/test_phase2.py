@@ -208,3 +208,24 @@ def test_network_error_is_retried(monkeypatch):
         return "ok"
 
     assert eval.llm._with_retries(flaky) == "ok" and len(calls) == 3
+
+
+def test_latency_excludes_retry_waits(monkeypatch):
+    import httpx2
+
+    import eval.llm
+
+    monkeypatch.setattr(eval.llm.time, "sleep", lambda s: None)
+    clock = iter([0.0, 100.0, 101.5])  # first attempt starts at 0 and fails; the retry starts at 100 and takes 1.5s
+    monkeypatch.setattr(eval.llm.time, "perf_counter", lambda: next(clock))
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx2.ConnectError("down")
+        return "ok"
+
+    timing = []
+    assert eval.llm._with_retries(flaky, timing) == "ok"
+    assert timing == [1.5]

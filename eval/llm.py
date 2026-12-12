@@ -57,14 +57,20 @@ class DailyQuotaExceeded(RuntimeError):
     """A per-day quota: retrying within minutes cannot help."""
 
 
-def _with_retries(call):
+def _with_retries(call, timing: list | None = None):
+    """Run call(), retrying overloads and network drops. If timing is given, append the
+    duration of the attempt that succeeded, so latency excludes time spent waiting to retry."""
     import httpx2
     from google.genai import errors
 
     waited, attempt = 0, 0
     while True:
         try:
-            return call()
+            start = time.perf_counter()
+            result = call()
+            if timing is not None:
+                timing.append(time.perf_counter() - start)
+            return result
         except errors.APIError as e:
             if "per day" in str(e).lower():
                 limit = re.search(r"metric: ([^,]+), limit: (\d+), model: ([\w.-]+)", str(e))
@@ -155,9 +161,9 @@ class Gemini:
         if (hit := self._get(key)) is not None:
             data = json.loads(hit)
             return np.asarray(data["vector"], dtype=np.float32), data["latency_s"]
-        start = time.perf_counter()
-        resp = _with_retries(lambda: self.client.models.embed_content(model=model, contents=text))
-        latency = time.perf_counter() - start
+        timing: list[float] = []
+        resp = _with_retries(lambda: self.client.models.embed_content(model=model, contents=text), timing)
+        latency = timing[0]
         vector = resp.embeddings[0].values
         self._put(key, json.dumps({"vector": vector, "latency_s": latency}))
         return np.asarray(vector, dtype=np.float32), latency
@@ -172,9 +178,9 @@ class Gemini:
             from google.genai import types
 
             kwargs["config"] = types.GenerateContentConfig(**settings)
-        start = time.perf_counter()
+        timing: list[float] = []
         resp = _with_retries(
-            lambda: self.client.models.generate_content(model=model, contents=prompt, **kwargs)
+            lambda: self.client.models.generate_content(model=model, contents=prompt, **kwargs), timing
         )
         usage = resp.usage_metadata
         result = Generated(
@@ -182,7 +188,7 @@ class Gemini:
             model_version=resp.model_version or model,
             input_tokens=usage.prompt_token_count or 0,
             output_tokens=(usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0),
-            latency_s=time.perf_counter() - start,
+            latency_s=timing[0],
         )
         self._put(key, json.dumps(asdict(result)))
         return result
