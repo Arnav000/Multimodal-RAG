@@ -121,8 +121,10 @@ def ask_question(req: ChatRequest):
 UPLOAD_DIR = "pdfs"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
+# A plain def, so FastAPI runs it in a worker thread: ingestion makes minutes of
+# blocking calls, and inside async def they would stop every other request.
 @app.post("/upload")
-async def upload_pdf(file: UploadFile = File(...)):
+def upload_pdf(file: UploadFile = File(...)):
     # Keep only the last path part, so a name like "../../x.pdf" cannot leave UPLOAD_DIR.
     filename = os.path.basename((file.filename or "").replace("\\", "/"))
     if not filename.lower().endswith(".pdf") or filename.lower() == ".pdf":
@@ -134,7 +136,6 @@ async def upload_pdf(file: UploadFile = File(...)):
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
             
-        # Run the ingestion process synchronously so the UI waits
         process_and_ingest(file_path)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to process file: {str(e)}")

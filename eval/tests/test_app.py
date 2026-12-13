@@ -127,3 +127,31 @@ def test_pdf_without_text_raises(tmp_path, db):
     with pytest.raises(ValueError, match="No text"):
         ingest.process_and_ingest(str(blank))
     assert db.log == []
+
+
+def test_server_answers_while_an_upload_is_ingesting(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    monkeypatch.setattr(main, "UPLOAD_DIR", str(tmp_path))
+    started, release = threading.Event(), threading.Event()
+
+    def slow_ingest(path):  # stands in for minutes of embedding calls
+        started.set()
+        release.wait(10)
+
+    monkeypatch.setattr(main, "process_and_ingest", slow_ingest)
+    with TestClient(main.app) as client:
+        upload = threading.Thread(
+            target=client.post, args=("/upload",),
+            kwargs={"files": {"file": ("a.pdf", b"%PDF-1.4", "application/pdf")}},
+        )
+        upload.start()
+        assert started.wait(5)
+        t0 = time.perf_counter()
+        response = client.post("/ask", json={"query": ""})  # 400 straight away, no API call
+        waited = time.perf_counter() - t0
+        release.set()
+        upload.join()
+    assert response.status_code == 400
+    assert waited < 2, f"/ask waited {waited:.1f}s for the upload to finish"
