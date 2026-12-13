@@ -71,29 +71,27 @@ def _with_retries(call, timing: list | None = None):
             if timing is not None:
                 timing.append(time.perf_counter() - start)
             return result
-        except errors.APIError as e:
-            if "per day" in str(e).lower():
-                limit = re.search(r"metric: ([^,]+), limit: (\d+), model: ([\w.-]+)", str(e))
-                which = f"{limit.group(3)} allows {limit.group(2)} requests/day ({limit.group(1)})" if limit else "a per-day limit"
-                retry = re.search(r"retry in ((?:\d+h)?(?:\d+m)?)", str(e))
-                raise DailyQuotaExceeded(
-                    f"Gemini daily quota used up: {which}. Everything finished so far is cached; "
-                    f"rerun the same command {'in ' + retry.group(1) if retry else 'after the quota resets'}."
-                ) from e
-            wait = min(60, 2 ** (attempt + 2))
-            if e.code not in RETRYABLE or waited + wait > RETRY_BUDGET_S:
-                raise
-            attempt += 1
-            waited += wait
-            print(f"  Gemini {e.code}, retrying in {wait}s (waited {waited - wait}s of {RETRY_BUDGET_S}s)")
-            time.sleep(wait)
-        except httpx2.TransportError as e:  # network drop (DNS, reset, timeout): same budget
+        except (errors.APIError, httpx2.TransportError) as e:
+            if isinstance(e, errors.APIError):
+                if "per day" in str(e).lower():
+                    limit = re.search(r"metric: ([^,]+), limit: (\d+), model: ([\w.-]+)", str(e))
+                    which = f"{limit.group(3)} allows {limit.group(2)} requests/day ({limit.group(1)})" if limit else "a per-day limit"
+                    retry = re.search(r"retry in ((?:\d+h)?(?:\d+m)?)", str(e))
+                    raise DailyQuotaExceeded(
+                        f"Gemini daily quota used up: {which}. Everything finished so far is cached; "
+                        f"rerun the same command {'in ' + retry.group(1) if retry else 'after the quota resets'}."
+                    ) from e
+                if e.code not in RETRYABLE:
+                    raise
+                reason = f"Gemini {e.code}"
+            else:  # network drop (DNS, reset, timeout)
+                reason = f"network error ({type(e).__name__})"
             wait = min(60, 2 ** (attempt + 2))
             if waited + wait > RETRY_BUDGET_S:
                 raise
+            print(f"  {reason}, retrying in {wait}s (waited {waited}s of {RETRY_BUDGET_S}s)")
             attempt += 1
             waited += wait
-            print(f"  network error ({type(e).__name__}), retrying in {wait}s")
             time.sleep(wait)
 
 

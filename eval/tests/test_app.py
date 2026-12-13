@@ -55,13 +55,13 @@ def pdf(tmp_path):
 @pytest.fixture
 def db(monkeypatch, tmp_path):
     fake = FakeDB()
-    monkeypatch.setattr(ingest, "create_connection", lambda: fake)
+    monkeypatch.setattr(ingest, "get_db_connection", lambda: fake)
     monkeypatch.chdir(tmp_path)  # extracted images go to tmp_path/images
     return fake
 
 
 def test_reupload_replaces_rows_in_one_transaction(pdf, db, monkeypatch):
-    monkeypatch.setattr(ingest, "embed_text", lambda text: [0.0])
+    monkeypatch.setattr(ingest, "embed_texts", lambda texts: [[0.0]] * len(texts))
     ingest.process_and_ingest(str(pdf))
 
     assert db.log[0] == ("DELETE FROM documents WHERE source_filename = %s", ("notes.pdf",))
@@ -70,19 +70,44 @@ def test_reupload_replaces_rows_in_one_transaction(pdf, db, monkeypatch):
     assert (db.commits, db.rollbacks, db.closed) == (1, 0, True)
 
 
-def test_failed_embedding_rolls_back_and_raises(pdf, db, monkeypatch):
-    calls = []
+def test_failed_embedding_raises_and_writes_nothing(pdf, db, monkeypatch):
+    def embed(texts):
+        raise RuntimeError("429 quota")
 
-    def embed(text):
-        calls.append(text)
-        if len(calls) == 2:
-            raise RuntimeError("429 quota")
-        return [0.0]
-
-    monkeypatch.setattr(ingest, "embed_text", embed)
+    monkeypatch.setattr(ingest, "embed_texts", embed)
     with pytest.raises(RuntimeError, match="429"):
         ingest.process_and_ingest(str(pdf))
+    assert (db.log, db.commits) == ([], 0)
+
+
+def test_failed_insert_rolls_back(pdf, db, monkeypatch):
+    monkeypatch.setattr(ingest, "embed_texts", lambda texts: [[0.0]] * len(texts))
+
+    def fail(sql, params=()):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr(FakeCursor, "execute", lambda self, sql, params=(): fail(sql))
+    with pytest.raises(RuntimeError, match="disk full"):
+        ingest.process_and_ingest(str(pdf))
     assert (db.commits, db.rollbacks, db.closed) == (0, 1, True)
+
+
+def test_embeddings_are_batched_and_kept_in_order(monkeypatch):
+    class Embedding:
+        def __init__(self, text):
+            self.values = [float(text)]
+
+    calls = []
+
+    class Models:
+        def embed_content(self, model, contents):
+            calls.append(len(contents))
+            return type("R", (), {"embeddings": [Embedding(t) for t in contents]})()
+
+    monkeypatch.setattr(ingest, "client", type("C", (), {"models": Models()})())
+    texts = [str(i) for i in range(250)]
+    assert ingest.embed_texts(texts) == [[float(i)] for i in range(250)]
+    assert calls == [100, 100, 50]
 
 
 def test_unreadable_pdf_raises(tmp_path, db):
@@ -155,3 +180,30 @@ def test_server_answers_while_an_upload_is_ingesting(tmp_path, monkeypatch):
         upload.join()
     assert response.status_code == 400
     assert waited < 2, f"/ask waited {waited:.1f}s for the upload to finish"
+
+
+def test_ask_closes_the_connection_when_the_search_fails(monkeypatch):
+    fake = FakeDB()
+
+    def broken_cursor():
+        raise RuntimeError("relation documents does not exist")
+
+    fake.cursor = broken_cursor
+    monkeypatch.setattr(main, "embed_query", lambda q: [0.0])
+    monkeypatch.setattr(main, "get_db_connection", lambda: fake)
+    response = TestClient(main.app).post("/ask", json={"query": "what is BFS?"})
+    assert response.status_code == 500 and fake.closed
+
+
+def test_database_url_comes_from_env(monkeypatch):
+    import psycopg2
+
+    import rag
+
+    seen = []
+    monkeypatch.setattr(psycopg2, "connect", seen.append)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@db:5432/x")
+    rag.get_db_connection()
+    monkeypatch.delenv("DATABASE_URL")
+    rag.get_db_connection()
+    assert seen == ["postgresql://u:p@db:5432/x", rag.DEFAULT_DATABASE_URL]

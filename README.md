@@ -20,6 +20,8 @@ https://github.com/user-attachments/assets/b9abde3c-690a-4888-b6ee-36525ac3b630
 - A `.env` file with your Google Gemini API key:
   ```env
   GEMINI_API_KEY=your_api_key_here
+  # Optional; defaults to the database in docker-compose.yml
+  DATABASE_URL=postgresql://rag_user:rag_password@localhost:5432/rag_db
   ```
 
 ## Getting started

@@ -1,10 +1,8 @@
 import os
 import fitz  # PyMuPDF
-import psycopg2
 from google import genai
-from google.genai import types
 from dotenv import load_dotenv
-from rag import EMBED_MODEL, chunk_text
+from rag import EMBED_MODEL, chunk_text, get_db_connection
 
 load_dotenv()
 
@@ -14,20 +12,7 @@ if "GEMINI_API_KEY" not in os.environ or os.environ["GEMINI_API_KEY"] == "your_g
     print("WARNING: GEMINI_API_KEY is not set properly in .env")
 
 client = genai.Client()
-
-# DB Connection settings
-DB_HOST = "localhost"
-DB_NAME = "rag_db"
-DB_USER = "rag_user"
-DB_PASS = "rag_password"
-
-def create_connection():
-    return psycopg2.connect(
-        host=DB_HOST,
-        database=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS
-    )
+EMBED_BATCH = 100  # chunks per embedding request
 
 def extract_pdf_content(pdf_path, image_output_dir="images"):
     """Extracts text and images from a PDF."""
@@ -73,12 +58,16 @@ def extract_pdf_content(pdf_path, image_output_dir="images"):
 
     return extracted_data
 
-def embed_text(text):
-    response = client.models.embed_content(
-        model=EMBED_MODEL,
-        contents=text,
-    )
-    return response.embeddings[0].values
+def embed_texts(texts):
+    """One vector per text, in order, EMBED_BATCH texts per request."""
+    vectors = []
+    for start in range(0, len(texts), EMBED_BATCH):
+        batch = texts[start:start + EMBED_BATCH]
+        response = client.models.embed_content(model=EMBED_MODEL, contents=batch)
+        if len(response.embeddings) != len(batch):
+            raise RuntimeError(f"asked for {len(batch)} embeddings, got {len(response.embeddings)}")
+        vectors.extend(e.values for e in response.embeddings)
+    return vectors
 
 def process_and_ingest(pdf_path):
     """Replace this PDF's rows with fresh ones, all or nothing.
@@ -93,7 +82,9 @@ def process_and_ingest(pdf_path):
     if not any(item["type"] == "text" for item in data_items):
         raise ValueError(f"No text found in {filename}; scanned PDFs are not supported.")
 
-    conn = create_connection()
+    # Embed before opening the transaction, so no database lock is held during network calls.
+    vectors = iter(embed_texts([item["content"] for item in data_items if item["type"] == "text"]))
+    conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
             cursor.execute("DELETE FROM documents WHERE source_filename = %s", (filename,))
@@ -104,7 +95,7 @@ def process_and_ingest(pdf_path):
                         INSERT INTO documents (content_type, text_content, embedding, source_filename)
                         VALUES (%s, %s, %s, %s)
                         """,
-                        ("text", item["content"], embed_text(item["content"]), filename),
+                        ("text", item["content"], next(vectors), filename),
                     )
                 else:  # Images are stored by path only; they are not embedded yet.
                     cursor.execute(

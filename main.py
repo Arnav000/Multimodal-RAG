@@ -1,9 +1,8 @@
 import os
 import shutil
-import psycopg2
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from ingest import process_and_ingest
-from rag import EMBED_MODEL, GENERATION_MODEL, TOP_K, build_context, build_prompt
+from rag import EMBED_MODEL, GENERATION_MODEL, TOP_K, build_context, build_prompt, get_db_connection
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from google import genai
@@ -24,19 +23,6 @@ app.add_middleware(
 
 # Initialize Gemini Client
 client = genai.Client()
-
-DB_HOST = "localhost"
-DB_NAME = "rag_db"
-DB_USER = "rag_user"
-DB_PASS = "rag_password"
-
-def get_db_connection():
-    return psycopg2.connect(
-        host=DB_HOST,
-        database=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS
-    )
 
 class ChatRequest(BaseModel):
     query: str
@@ -69,32 +55,25 @@ def ask_question(req: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to embed query: {e}")
 
-    # Step 2: Search PostgreSQL using pgvector (Top 5 matches)
+    # Step 2: The TOP_K nearest text chunks by cosine distance (only text rows have embeddings).
     try:
         conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # We use <=> for cosine distance. 
-        # Similarity = 1 - cosine_distance. 
-        # But we order by distance ascending.
-        # Note: We filter out rows where embedding is NULL (our image rows currently if we rely on true multimodal via vertex).
-        # We'll just search text rows for now to get context, or any row with a vector.
-        
-        cursor.execute(
-            """
-            SELECT content_type, text_content, image_path, source_filename, 
-                   1 - (embedding <=> %s::vector) AS similarity
-            FROM documents
-            WHERE embedding IS NOT NULL
-            ORDER BY embedding <=> %s::vector
-            LIMIT %s;
-            """,
-            (query_vector, query_vector, TOP_K)
-        )
-        
-        results = cursor.fetchall()
-        cursor.close()
-        conn.close()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT content_type, text_content, image_path, source_filename,
+                           1 - (embedding <=> %s::vector) AS similarity
+                    FROM documents
+                    WHERE embedding IS NOT NULL
+                    ORDER BY embedding <=> %s::vector
+                    LIMIT %s;
+                    """,
+                    (query_vector, query_vector, TOP_K),
+                )
+                results = cursor.fetchall()
+        finally:
+            conn.close()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database search failed: {e}")
 
