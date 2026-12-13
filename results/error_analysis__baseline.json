@@ -1,0 +1,21 @@
+{
+  "config": "baseline",
+  "failures": 1,
+  "by_category": {
+    "retrieval_miss": 1,
+    "generation_error": 0,
+    "bad_question": 0
+  },
+  "by_type": {
+    "numeric_table": {
+      "retrieval_miss": 1,
+      "generation_error": 0,
+      "bad_question": 0
+    }
+  },
+  "suggestion_agreement": {
+    "agreed": 1,
+    "total": 1
+  },
+  "question_fixes": []
+}

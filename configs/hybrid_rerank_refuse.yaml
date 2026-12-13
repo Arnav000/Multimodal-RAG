@@ -19,7 +19,7 @@ rerank:
   model: BAAI/bge-reranker-base
   candidates: 20
 refusal:
-  min_rerank_score: null   # not tuned yet
+  min_rerank_score: 0.0   # tuned on dev by eval.tune_refusal from hybrid_rerank__dev.json
 generation:
   model: gemini-3.5-flash-lite   # gemini-3.6-flash: free tier allows only 20 requests/day
   temperature: null

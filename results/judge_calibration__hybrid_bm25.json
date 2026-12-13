@@ -1,0 +1,93 @@
+{
+  "config": "hybrid_bm25",
+  "judge_model": "gemma-4-31b-it",
+  "n": 30,
+  "exact_agreement": {
+    "hits": 22,
+    "total": 30,
+    "value": 0.7333333333333333,
+    "display": "22/30 (73.3%)"
+  },
+  "correct_vs_not_agreement": {
+    "hits": 23,
+    "total": 30,
+    "value": 0.7666666666666667,
+    "display": "23/30 (76.7%)"
+  },
+  "cohen_kappa": 0.29618768328445744,
+  "confusion_human_rows_judge_cols": {
+    "correct": {
+      "correct": 20,
+      "partial": 1,
+      "wrong": 0
+    },
+    "partial": {
+      "correct": 6,
+      "partial": 0,
+      "wrong": 1
+    },
+    "wrong": {
+      "correct": 0,
+      "partial": 0,
+      "wrong": 2
+    }
+  },
+  "disagreements": [
+    {
+      "id": "dev_04",
+      "human": "partial",
+      "judge": "correct",
+      "judge_reason": "The system answer correctly identifies the starting value of beta as +∞, which matches the gold answer.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_10",
+      "human": "partial",
+      "judge": "correct",
+      "judge_reason": "The system answer correctly identifies the two lists (OPEN and CLOSED) as specified in the gold answer and the retrieved context.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_18",
+      "human": "partial",
+      "judge": "correct",
+      "judge_reason": "The system answer correctly identifies that worse moves are accepted to allow for randomness (implied by the analogy in Source 3) and correctly identifies the temperature and the probability formula as the controlling factors.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_20",
+      "human": "partial",
+      "judge": "correct",
+      "judge_reason": "The system answer correctly identifies the property (Static vs Dynamic) and explains the difference between the two environments as specified in the gold answer and the retrieved context.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_25",
+      "human": "correct",
+      "judge": "partial",
+      "judge_reason": "The system answer correctly identifies the purpose and examples, but it fails to mention who uses the systems (clerks/DBAs vs knowledge workers) as requested in the question and specified in the gold answer.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_26",
+      "human": "partial",
+      "judge": "wrong",
+      "judge_reason": "The system refused to answer, but the gold answer provides specific information. However, the retrieved context does not actually contain the information about BFS completeness or its drawbacks, so the system's refusal is technically faithful to the context, but the correctness is graded against the gold answer.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_27",
+      "human": "partial",
+      "judge": "correct",
+      "judge_reason": "The system answer correctly identifies that A* uses the cost to reach the node g(n) in addition to the heuristic, which is the key difference from greedy best-first search.",
+      "human_notes": ""
+    },
+    {
+      "id": "dev_30",
+      "human": "partial",
+      "judge": "correct",
+      "judge_reason": "The system answer correctly identifies the best-case time complexity as O(b^(m/2)), which matches the gold answer.",
+      "human_notes": ""
+    }
+  ]
+}
