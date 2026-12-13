@@ -1,15 +1,15 @@
-# Multimodal RAG Project
+# Multimodal RAG
 
-This repository contains a full-stack Multimodal Retrieval-Augmented Generation (RAG) backend powered by **FastAPI**, **PostgreSQL/pgvector**, and **Google Gemini** integration.
+A question-answering app over your own PDFs. It is a FastAPI backend that stores chunks in PostgreSQL with pgvector and uses Google Gemini for embeddings and answers.
 
 ## Features
 
-- **Document Ingestion:** Processes PDF files extracting text (and theoretically images) chunks.
-- **Vector Search:** Converts text into embeddings (via `gemini-embedding-001`) and performs fast similarity searches using `pgvector`.
-- **Chat API:** Uses context mapped from vector searches to answer user queries with `gemini-3.5-flash-lite`.
-- **Frontend UI:** Interactive Chat and Document uploading natively in `index.html`.
+- Ingestion splits each PDF into text chunks and embeds them with `gemini-embedding-001`. It also extracts the images and stores a reference to each one, but images are not embedded or searched yet.
+- Search finds the chunks closest to the question with pgvector.
+- The `/ask` endpoint answers from the top chunks with `gemini-3.5-flash-lite` and returns the sources it used.
+- `index.html` is the chat page, with PDF upload.
 
-## Working
+## Demo
 
 https://github.com/user-attachments/assets/b9abde3c-690a-4888-b6ee-36525ac3b630
 
@@ -17,55 +17,51 @@ https://github.com/user-attachments/assets/b9abde3c-690a-4888-b6ee-36525ac3b630
 
 - Python 3.9+
 - Docker and Docker Compose (to run the PostgreSQL + pgvector instance)
-- A `.env` file containing your valid **Google Gemini API Key**:
+- A `.env` file with your Google Gemini API key:
   ```env
   GEMINI_API_KEY=your_api_key_here
   ```
 
-## Getting Started
+## Getting started
 
-1. **Install Python Dependencies:**
-   Make sure you use a virtual environment (`venv`).
+1. Install the Python dependencies, inside a virtual environment (`venv`):
    ```bash
    pip install -r requirements.txt
    ```
 
-2. **Start the Database:**
-   Use the included docker configuration to effortlessly boot a pgvector compatible PostgreSQL wrapper.
+2. Start PostgreSQL with pgvector from the included Docker configuration:
    ```bash
    docker-compose up -d
    ```
 
-3. **Start the FastAPI Backend:**
-   Run the backend locally using `uvicorn`.
+3. Start the backend:
    ```bash
    uvicorn main:app --reload
    ```
 
-4. **Access the Frontend:**
-   Open `index.html` in your web browser, or serve it securely via your preferred web server tool (e.g. VS Code's Live Server extension).
+4. Open `index.html` in a browser, or serve it with any local web server (for example VS Code's Live Server extension).
 
-## Recommended Folder Structure
+## Folder structure
 
-When the repository grows, consider separating the structure logically to keep it organized:
-- `/src` - Core backend logic like `main.py`, `ingest.py`, etc.
-- `/frontend` - Contains UI files such as `index.html` and static assets.
-- `/tests` - Scratchpad validation scripts such as `test_dim.py`.
+If the repository grows, the app code could be split into:
+- `/src`: backend code such as `main.py` and `ingest.py`
+- `/frontend`: `index.html` and static assets
+- `/tests`: scratch validation scripts such as `test_dim.py`
 
-*Note: User-supplied `pdfs` and vector-mapped `images` are excluded by default via `.gitignore`.*
+`.gitignore` excludes the uploaded `pdfs/` and the extracted `images/`.
 
 ## Evaluation
 
-**On 30 held-out test questions, the unchanged app answered 27/30 correctly (90.0%), found a gold page in the top 5 for 24/25 answerable questions (96.0%), and refused all 5/5 unanswerable ones.**
-**None of the four changes beat it on dev: 512-token chunks tied on correctness, and hybrid BM25 search and reranking cut correctness from 49/50 to 46/50.**
-**Every answer on test was faithful to its retrieved context (30/30). 4 of 5 dev failures were retrieval misses, not generation errors.**
+On 30 held-out test questions, the unchanged app answered 27/30 correctly (90.0%), found a gold page in the top 5 for 24/25 answerable questions (96.0%), and refused all 5/5 unanswerable ones.
+None of the four changes beat it on dev. 512-token chunks tied on correctness; hybrid BM25 search and reranking cut it from 49/50 to 46/50.
+All 30 test answers were faithful to their retrieved context, and 4 of the 5 dev failures came from retrieval.
 
 ### Setup
 
-- 80 questions over the 6 course PDFs: 50 dev (for every choice and tuning) and 30 test (run once per config, at the end). Each question has hand-checked gold pages and a gold answer, and is tagged with one of five types: single fact, paraphrased, multi-chunk, numeric/table, unanswerable. The questions were drafted with LLM assistance and every gold page was checked against the PDFs; `questions.jsonl` records this as `"source": "llm_assisted"`.
+- 80 questions over the 6 course PDFs. All tuning and choices used the 50 dev questions; the 30 test questions were run once per config, at the end. Each question has a gold answer, gold pages, and one of five types: single fact, paraphrased, multi-chunk, numeric/table, unanswerable. The questions were drafted with LLM assistance and every gold page was checked against the PDFs; `questions.jsonl` records this as `"source": "llm_assisted"`.
 - Retrieval metrics are page-level: hit@5, recall@5 and MRR against the gold pages.
-- Answers are graded by an LLM judge (`gemma-4-31b-it`, temperature 0, fixed seed, JSON schema) with a written rubric for correctness, faithfulness to the retrieved context, and refusal. The answer model is `gemini-3.5-flash-lite`, the same as the app; embeddings are `gemini-embedding-001`.
-- One change per config, each against the unchanged baseline. Full per-question results are in `results/`; [results/report.md](results/report.md) is generated from them.
+- An LLM judge (`gemma-4-31b-it`, temperature 0, fixed seed, JSON output) grades each answer with a written rubric for correctness, faithfulness to the retrieved context, and refusal. Answers come from `gemini-3.5-flash-lite`, the same model as the app, and embeddings from `gemini-embedding-001`.
+- Each config makes one change to the unchanged baseline. Full per-question results are in `results/`; [results/report.md](results/report.md) is generated from them.
 
 ### Ablation (dev, 50 questions)
 
@@ -77,7 +73,7 @@ When the repository grows, consider separating the structure logically to keep i
 | hybrid_rerank | cross-encoder rerank of top 20 to top 5 | 39/42 (92.9%) | 0.787 | 46/50 (92.0%) | 50/50 | 8/8 | 3/42 | 4.54s |
 | hybrid_rerank_refuse | refuse below a dev-tuned reranker score | 39/42 (92.9%) | 0.787 | 46/50 (92.0%) | 50/50 | 8/8 | 3/42 | 4.86s |
 
-The baseline and chunk512_overlap tie on correctness; the baseline ranks gold pages higher (MRR 0.885 vs 0.854) and is faster, so it is the config carried to test. BM25 hurts because the slides use abbreviations the questions spell out ("BFS" vs "breadth-first search"), so keyword ranks pull correct vector results down; the damage falls on paraphrased and multi-chunk questions. The refusal threshold tuned to 0 on dev: the answer model already refused every unanswerable question, so any higher threshold only refused answerable ones. That config is therefore the same as hybrid_rerank.
+The baseline and chunk512_overlap tie on correctness; the baseline ranks gold pages higher (MRR 0.885 vs 0.854) and is faster, so it is the config carried to test. BM25 hurts because the slides use abbreviations the questions spell out ("BFS" vs "breadth-first search"), so keyword ranks pull correct vector results down; the damage falls on paraphrased and multi-chunk questions. The refusal threshold tuned to 0 on dev, because the answer model already refused every unanswerable question and any higher threshold only refused answerable ones. That config therefore gives the same answers as hybrid_rerank.
 
 ### Test (run once, 30 questions)
 
@@ -86,7 +82,7 @@ The baseline and chunk512_overlap tie on correctness; the baseline ranks gold pa
 | **baseline** | 24/25 (96.0%) | 0.837 | 27/30 (90.0%) | 30/30 | 5/5 | 3/25 | 1.36s |
 | chunk512_overlap | 23/25 (92.0%) | 0.807 | 26/30 (86.7%) | 30/30 | 5/5 | 4/25 | 1.55s |
 
-**Sample size:** with 30 test questions, one question is 3.3 points, so the 1-question gap between these two configs is not meaningful. The result supports "larger chunks do not help here", not "the baseline is better".
+With 30 test questions, one question is 3.3 points, so the 1-question gap between these two configs is not meaningful. It shows that larger chunks do not help on these slides; it does not show that the baseline is better.
 
 ### By question type (dev)
 
@@ -96,7 +92,7 @@ Both configs answer every single-fact, paraphrased, multi-chunk and unanswerable
 
 ### Judge vs human agreement
 
-On 30 dev answers labelled by hand without seeing the judge's labels: **exact agreement 22/30 (73.3%), correct-vs-not 23/30 (76.7%), Cohen's kappa 0.30.** The judge never graded an answer correct that the human graded wrong. All 8 disagreements are about strictness: in 6 the human said partial where the judge said correct. Read the correctness numbers above as upper bounds; the judge is lenient on incomplete answers, equally for every config, so the comparison between configs still holds.
+I labelled 30 dev answers by hand without seeing the judge's labels. Exact agreement was 22/30 (73.3%), correct-vs-not 23/30 (76.7%), and Cohen's kappa 0.30. The judge never graded an answer correct that I graded wrong. All 8 disagreements were about strictness, and in 6 of them I said partial where the judge said correct. The correctness numbers above are therefore upper bounds. The judge is lenient on incomplete answers for every config alike, so the comparison between configs still holds.
 
 ### Error analysis (dev, confirmed by hand)
 
@@ -105,13 +101,13 @@ On 30 dev answers labelled by hand without seeing the judge's labels: **exact ag
 | baseline | 1 | 1 | 0 | 0 |
 | hybrid_rerank | 4 | 3 | 1 | 0 |
 
-In every retrieval miss the model said it did not know instead of guessing. The one generation error (dev_38, bin means) is an answer the model could have computed from the bins it was given but declined to.
+In every retrieval miss the model said it did not know; it never guessed. In the one generation error (dev_38, bin means), the model was given the three bins and could have computed their means, but said the values were missing.
 
 ### What I learned
 
-- **The standard upgrades made this system worse, and only the eval showed it.** Hybrid BM25 search and cross-encoder reranking are the usual next steps for RAG. Here they cut dev correctness from 49/50 to 46/50, and reranking more than doubled p95 latency (1.98s to 4.54s). The cause is the corpus: the slides use abbreviations the questions spell out ("BFS" vs "breadth-first search"), so keyword ranks were noise that pushed good vector results out of the top 5. Whether a retrieval technique helps depends on the documents, so I would measure it before shipping it.
-- **The bottleneck is retrieval, and hit@5 overstates how good retrieval is.** 4 of 5 dev failures were retrieval misses, and in each one the model said it didn't know instead of guessing. Page-level hit@5 also counts a hit when any gold page is retrieved, even if the slide holding the key fact is missing: on test_14 the GA mutation slide was retrieved but the next slide, which says why mutation is used, was not. My next step would be slide-aware chunking (one chunk per slide, with its title) and gold labels for the fact itself, not only the page.
-- **An LLM judge needs checking before its numbers mean anything.** Against my own blind labels the judge agreed 73% of the time (Cohen's kappa 0.30). It never passed an answer I marked wrong, but it gave full marks to 6 answers I marked partial. So I report correctness as an upper bound, and I compare configs rather than trusting absolute scores. The same check-before-trust habit showed up in refusals: the dev-tuned refusal threshold came out at 0, because the answer model already refused every unanswerable question on its own.
+- Hybrid BM25 search and cross-encoder reranking, the usual next steps for RAG, made this system worse. They cut dev correctness from 49/50 to 46/50, and reranking more than doubled p95 latency (1.98s to 4.54s). The slides use abbreviations that the questions spell out ("BFS" vs "breadth-first search"), so keyword ranks pushed good vector results out of the top 5. I would not have caught this without the eval, and I would measure any retrieval change on the real documents before shipping it.
+- Retrieval is the bottleneck, and page-level hit@5 makes it look better than it is. 4 of 5 dev failures were retrieval misses. hit@5 also counts a hit when any gold page is retrieved, even if the slide with the key fact is missing: on test_14 the GA mutation slide was retrieved, but the next slide, which says why mutation is used, was not. My next step would be slide-aware chunking (one chunk per slide, with its title) and gold labels that point at the fact as well as the page.
+- I checked the LLM judge against my own blind labels before using its numbers. It agreed 73% of the time (Cohen's kappa 0.30), never passed an answer I marked wrong, and gave full marks to 6 answers I marked partial. So I treat its correctness scores as an upper bound and use them to compare configs with each other.
 
 ### How to reproduce
 
