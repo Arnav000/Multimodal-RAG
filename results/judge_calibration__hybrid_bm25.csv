@@ -1,0 +1,76 @@
+﻿id,type,question,gold_answer,system_answer,human_label,human_notes
+dev_03,single_fact,"Who developed genetic algorithms, and at which university?","John Holland, with his students and colleagues (notably David E. Goldberg), at the University of Michigan.","Based on the provided documents, Genetic Algorithms were developed by John Holland and his students and colleagues at the University of Michigan, most notably David E. Goldberg.","correct",
+dev_04,single_fact,What starting value does beta take in alpha-beta pruning?,Positive infinity (+∞); alpha starts at −∞.,"Based on the provided documents, the initial value of beta is +∞.","partial",
+dev_05,single_fact,What is the other name for a fact constellation schema?,"Galaxy schema, because it is viewed as a collection of stars.","Based on the provided documents, the other name for a Fact Constellation Schema is **Galaxy Schema**.","correct",
+dev_07,single_fact,"In the three data warehouse models, what is a virtual warehouse?","A set of views over operational databases, where only some of the possible summary views may be materialized.","Based on the provided context, a virtual warehouse is defined as:
+* A set of views over operational databases.
+* Only containing some of the possible summary views.","correct",
+dev_09,single_fact,Which two encoding techniques are given as examples of lossless compression?,Huffman encoding and run-length encoding.,"Based on the provided documents, the two encoding techniques given as examples of lossless compression are:
+
+1. Huffman encoding (or Huffman Encoding)
+2. Run length encoding (or Run Length Encoding)","correct",
+dev_10,single_fact,Which two lists does pure heuristic search keep track of?,An OPEN list of nodes not yet expanded and a CLOSED list of nodes already expanded.,"Based on the provided documents, pure heuristic search maintains two lists: the **OPEN** list and the **CLOSED** list.","partial",
+dev_11,single_fact,"In operational metadata, what does 'currency of data' refer to?","Whether the data is active, archived, or purged.","Based on the provided documents, the currency of data refers to the data being active, archived, or purged.","correct",
+dev_14,paraphrased,"Which uninformed strategy repeatedly runs a depth-capped DFS, raising the cap by one each round until it finds the goal?",Iterative deepening depth-first search (IDDFS).,"Based on the provided documents, the iterative deepening algorithm (also known as iterative deepening depth-first search or IDDFS) is the uninformed strategy that performs depth-first search up to a certain depth limit and keeps increasing the depth limit after each iteration (by 1) until the goal node is found.","correct",
+dev_17,paraphrased,"Values go unrecorded for reasons tied to the very value that is missing, even after accounting for other variables. Which kind of missingness is this?",Missing Not at Random (MNAR).,"Based on the provided context, this is **Missing not at Random (MNAR)** (also referred to as nonignorable). 
+
+Source 1 states: ""The missing values are related to the values of that variable itself, even after controlling for other variables.""","correct",
+dev_18,paraphrased,"Why would an optimizer deliberately accept a worse candidate now and then, and what controls how often it does?","Simulated annealing accepts worse moves to escape local optima; the temperature controls it, with acceptance probability e^(−ΔE/T), and the temperature is gradually lowered.","Based on the provided documents, an optimizer deliberately accepts a worse candidate (a bad move) because of its **""willingness to accept bad moves,""** which is represented by **Temperature ($T$)** in the Simulated Annealing algorithm. 
+
+What controls this acceptance and how often it happens is the **temperature ($T$)** and the probability formula $e^{-\Delta E/T}$. Specifically:
+* If $\Delta E \ge 0$ (a worse or equal solution), the algorithm accepts the new solution with the probability $e^{-\Delta E/T}$. 
+* The process is further controlled by **cooling** (the gradual reduction of temperature), which gradually reduces randomness over time.","partial",
+dev_19,paraphrased,What is the main cost of breaking every dimension into several normalized lookup tables?,"Snowflake schemas need more joins, so query performance drops and maintenance effort rises because of the extra lookup tables.","Based on the provided documents, the primary challenge or cost of using the snowflake schema (where dimensions are normalized and split into multiple lookup tables) is that you need to perform **more maintenance efforts because of the more lookup tables**. Additionally, query performance is reduced due to multiple tables, and it requires many joins to fetch the data.","correct",
+dev_20,paraphrased,Solving a crossword versus driving a taxi: which environment property separates them?,"Static versus dynamic: a taxi's environment changes while the agent deliberates, a crossword's does not.","Based on the provided documents, the environment property that separates solving a crossword puzzle and driving a taxi is **Static vs Dynamic**. 
+
+Specifically, taxi driving is an example of a dynamic environment (where the environment can change while the agent is deliberating, requiring the agent to keep looking at the world), whereas crossword puzzles are an example of a static environment (where an agent does not need to continue looking at the world while deciding on an action).","partial",
+dev_22,paraphrased,Why would a student's roll number be thrown out before building a model that predicts their CGPA?,"It is an irrelevant attribute with no useful information for the task, so attribute subset selection removes it.","Based on the provided documents, a student's ID (or roll number) is considered an irrelevant attribute because it contains no information that is useful for the data mining task at hand, such as predicting a student's CGPA.","correct",
+dev_23,paraphrased,"If two variables move together very strongly, does that prove one causes the other?",No. The correlation coefficient measures the degree of association and does not indicate a cause-effect relationship.,"Based on the provided documents, no. The correlation models do not indicate a cause-effect relationship.","correct",
+dev_25,multi_chunk,"Contrast OLTP and OLAP in who uses them and how they access data, and give one real-world example of each.",OLTP serves clerks and DBAs with short read-write transactions on current data (e.g. a railway reservation or bank transaction server); OLAP serves knowledge workers with mostly-read complex queries on historical summarized data (e.g. an insurance company counting policies sold per agent).,"Based on the provided documents, here is the contrast between OLTP and OLAP regarding their purpose, usage, and real-world examples:
+
+* **OLTP (Online Transactional Processing):**
+  * **Usage/How it accesses data:** It is designed to record transactions and help perform fundamental operations for a business. It focuses on current transactional data with continuous updates, and its tables and joins are complex because they are normalized. 
+  * **Real-world Example:** A railway reservation server that records the transactions of passengers (or a bank server recording account transactions, or a supermarket server recording purchased products).
+
+* **OLAP (Online Analytical Processing):**
+  * **Usage/How it accesses data:** It is designed to analyze data and allow you to analyze your business. It focuses on historical data and uses simple tables and joins because they are denormalized. 
+  * **Real-world Example:** An insurance company wanting to know the number of policies each agent has sold (or a bank manager wanting to know how many customers are utilizing the ATM of that branch).","correct",
+dev_26,multi_chunk,"Is breadth-first search complete, and what is its biggest practical drawback?","Yes, it is complete when the shallowest goal is at finite depth; its main drawback is memory, since every level must be stored (space O(b^d)).","Based on the provided documents, I don't know whether breadth-first search is complete or what its biggest practical drawback is, as the text only describes its traversal strategy, definition, and that it is implemented using a FIFO queue.","partial",
+dev_27,multi_chunk,What does A* use to choose the next node that greedy best-first search does not?,"Greedy best-first uses only the heuristic h(n); A* uses f(n) = g(n) + h(n), adding the path cost so far.","Based on the provided documents, A* search uses the cost to reach the node $n$ from the start state, denoted as $g(n)$, in addition to the heuristic function. Greedy best-first search uses a heuristic function and search, but the specific mention of combining features of UCS and greedy best-first search using the cost to reach the node $g(n)$ is attributed to A*.","partial",
+dev_30,multi_chunk,How much can alpha-beta pruning reduce minimax's time complexity in the best case?,"Minimax is O(b^m); with ideal move ordering alpha-beta is O(b^(m/2)), while worst ordering stays O(b^m).","Based on the provided documents, the time complexity for ideal ordering (the best case) in alpha-beta pruning is $O(b^{m/2})$. This allows it to go deep twice as fast as the minimax algorithm in the same amount of time, effectively cutting the exponent of the tree depth in half.","partial",
+dev_31,multi_chunk,"What happens during the transformation stage of ETL, and what kinds of operations do ETL tools carry out?","Transformation cleanses data and converts it from legacy or host format into the warehouse's format and structure; ETL tools do import filtering, joins, aggregation, filtering and conversion, de-duplication, profiling, and quality management.","Based on the provided documents:
+
+**During the transformation stage of ETL:**
+* Data is cleansed, and the extracted data is changed into a format and structure that conform to the destination data (Source 2).
+* Data is converted from a legacy or host format to the warehouse format (Source 3 & Source 4).
+
+**Operations carried out by ETL tools:**
+* **Import filters:** Read and convert from data sources (Source 1).
+* **Data transformations:** Join, aggregate, filter, and convert data (Source 1).
+* **De-duplication:** Find multiple records referring to the same entity and merge them (Source 1).
+* **Profiling:** Build tables, histograms, etc., to summarize data (Source 1).
+* **Quality management:** Test data (Source 1).","correct",
+dev_32,multi_chunk,How does PCA reduce dimensionality differently from attribute subset selection?,"Attribute subset selection keeps a subset of the original attributes; PCA creates a new, smaller set of orthogonal variables (principal components) that combine the essence of the original attributes.","Based on the provided documents, PCA differs from attribute subset selection in the following way:
+
+* **PCA (Principal Component Analysis)** combines the essence of attributes by choosing a new coordinate system through a linear transformation and finding projections (or orthogonal vectors) to represent the data in a smaller space.
+* **Attribute subset selection** reduces the attribute set size by considering and selecting only a subset of the initial set of attributes (using feature selection to discover a minimum set of attributes and eliminating irrelevant or redundant ones).","correct",
+dev_33,multi_chunk,"What does the coefficient of determination measure, and what was its value for the toy-sales advertising example?","The proportion of variation in y explained by x; r² = 0.904² ≈ 0.817, so about 81.7% of the variation in sales is explained by ad spending.","Based on the provided documents:
+
+* **What it measures (Interpretation):** About 81.7% of the sample variation in Sales (y) can be explained by using Ad $ (x) to predict Sales (y) in the linear model.
+* **Its value:** $r^2 = .817$ (calculated by squaring the coefficient of correlation, $.904^2$).","correct",
+dev_36,numeric_table,What least-squares line was fitted to the toy-sales versus advertising data?,Intercept −0.10 and slope 0.70: sales = −0.1 + 0.7 × advertising.,"Based on the provided documents, the specific equation or formula for the least-squares line fitted to the toy-sales versus advertising data is not given; the text only asks to ""Find the least squares line relating sales and advertising"" based on the provided data. Therefore, I don't know the exact least-squares line based on the provided documents.","wrong",
+dev_38,numeric_table,"Splitting 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34 into three equal-frequency bins and smoothing by bin means gives what values?","Bin 1 → 9, Bin 2 → 23, Bin 3 → 29.","Based on the provided documents, smoothing the data by bin means (after partitioning into equal-frequency/equi-depth bins) gives the following values for each bin:
+
+* **Bin 1:** 7, 7, 7
+* **Bin 2:** 20.25, 20.25, 20.25, 20.25
+* **Bin 3:** 28.4, 28.4, 28.4, 28.4, 28.4","wrong",
+dev_40,numeric_table,"In the worked A* problem from A to J, what is f(J) when J is chosen, and what is the final path?",f(J) = 10; the path is A → F → G → I → J.,"Based on the provided documents, when node J is chosen:
+
+* **f(J)** = 10
+* **Final path:** A → F → G → I → J","correct",
+dev_42,numeric_table,"For the slope significance test on the toy-sales data at α = 0.05, what critical t-values were used?","±3.182, with 3 degrees of freedom.","Based on the provided documents, the critical t-values used are 3.182 and -3.182.","correct",
+dev_43,unanswerable,What learning rate is recommended for training neural networks?,NOT_IN_DOCS,I don't know based on the provided documents.,"correct",
+dev_45,unanswerable,How does Apache Spark perform the ETL load step?,NOT_IN_DOCS,I don't know based on the provided documents.,"correct",
+dev_46,unanswerable,How do you choose k in k-means clustering?,NOT_IN_DOCS,I don't know based on the provided documents.,"correct",
+dev_47,unanswerable,Which kernel functions can a support vector machine use?,NOT_IN_DOCS,I don't know based on the provided documents.,"correct",
+dev_49,unanswerable,In which country was the robot Sophia granted citizenship?,NOT_IN_DOCS,I don't know based on the provided documents.,"correct",

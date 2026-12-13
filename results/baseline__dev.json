@@ -1,0 +1,4034 @@
+{
+  "config": {
+    "name": "baseline",
+    "parent": null,
+    "change": "the current app, unchanged",
+    "chunking": {
+      "unit": "chars",
+      "size": 500,
+      "overlap": 50
+    },
+    "embedding": {
+      "model": "gemini-embedding-001"
+    },
+    "retrieval": {
+      "method": "vector",
+      "k": 5,
+      "depth": 50,
+      "rrf_k": 60
+    },
+    "generation": {
+      "model": "gemini-3.5-flash-lite",
+      "temperature": null
+    },
+    "judge": {
+      "model": "gemma-4-31b-it",
+      "temperature": 0,
+      "seed": 0
+    },
+    "rerank": null,
+    "refusal": null
+  },
+  "split": "dev",
+  "retrieval_only": false,
+  "limit": null,
+  "timestamp": "2026-12-12T08:35:38+00:00",
+  "git": {
+    "commit": "80ddf6afe9154823db8e2fadf64761e9e8e2e432",
+    "dirty": true
+  },
+  "models": [
+    "gemini-3.5-flash-lite",
+    "gemma-4-31b-it"
+  ],
+  "corpus_chunks": 927,
+  "aggregates": {
+    "questions": 50,
+    "retrieval": {
+      "n": 42,
+      "hit@5": {
+        "hits": 41,
+        "total": 42,
+        "value": 0.9761904761904762,
+        "display": "41/42 (97.6%)"
+      },
+      "recall@5": 0.9206349206349206,
+      "mrr": 0.8849206349206349
+    },
+    "latency": {
+      "retrieval": {
+        "n": 50,
+        "p50_s": 0.4878720500023519,
+        "p95_s": 0.7874329399983246
+      },
+      "end_to_end": {
+        "n": 50,
+        "p50_s": 1.141635199999655,
+        "p95_s": 1.9833754749989545
+      }
+    },
+    "answer": {
+      "correctness_counts": {
+        "correct": 49,
+        "partial": 0,
+        "wrong": 1
+      },
+      "correct": {
+        "hits": 49,
+        "total": 50,
+        "value": 0.98,
+        "display": "49/50 (98.0%)"
+      },
+      "mean_score": 0.98,
+      "faithful": {
+        "hits": 50,
+        "total": 50,
+        "value": 1.0,
+        "display": "50/50 (100.0%)"
+      },
+      "refusal_on_unanswerable": {
+        "hits": 8,
+        "total": 8,
+        "value": 1.0,
+        "display": "8/8 (100.0%)"
+      },
+      "false_refusal_on_answerable": {
+        "hits": 1,
+        "total": 42,
+        "value": 0.023809523809523808,
+        "display": "1/42 (2.4%)"
+      }
+    },
+    "cost_usd": {
+      "per_query_generation": 0.00032472,
+      "judge_total": null,
+      "note": "Estimated at paid-tier list prices; query embedding cost (tiny) not included."
+    }
+  },
+  "questions": [
+    {
+      "id": "dev_01",
+      "type": "single_fact",
+      "question": "In what year was the Turing Test proposed, and in which paper?",
+      "gold_answer": "1950, in Turing's paper \"Computing Machinery and Intelligence\".",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 45
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p45::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 45,
+          "score": 0.815257
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p46::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 46,
+          "score": 0.682711
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p47::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 47,
+          "score": 0.658398
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p47::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 47,
+          "score": 0.63744
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p218::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 218,
+          "score": 0.58831
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 2.289413599997715,
+        "generation_s": 2.6715313000004244,
+        "end_to_end_s": 4.96094489999814
+      },
+      "answer": "Based on the provided documents, the Turing Test was introduced in the year 1950 in the paper titled \"Computing Machinery and Intelligence.\"",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the year (1950) and the paper title (\"Computing Machinery and Intelligence\") as specified in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 707,
+        "output": 29
+      },
+      "cost_usd": {
+        "generation": 0.00028460000000000003,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_02",
+      "type": "single_fact",
+      "question": "What queue discipline does breadth-first search rely on?",
+      "gold_answer": "A FIFO (first-in, first-out) queue.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 62
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p62::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 62,
+          "score": 0.801556
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p62::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 62,
+          "score": 0.774052
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p66::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 66,
+          "score": 0.711997
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p70::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 70,
+          "score": 0.705726
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p95::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 95,
+          "score": 0.702131
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.8894797999982984,
+        "generation_s": 0.5562571999998909,
+        "end_to_end_s": 1.4457369999981893
+      },
+      "answer": "Based on the provided documents, breadth-first search relies on a FIFO queue data structure.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that breadth-first search relies on a FIFO queue, which matches the gold answer and the provided context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 464,
+        "output": 18
+      },
+      "cost_usd": {
+        "generation": 0.00018419999999999998,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_03",
+      "type": "single_fact",
+      "question": "Who developed genetic algorithms, and at which university?",
+      "gold_answer": "John Holland, with his students and colleagues (notably David E. Goldberg), at the University of Michigan.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 172
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p172::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 172,
+          "score": 0.786162
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p176::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 176,
+          "score": 0.700107
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p175::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 175,
+          "score": 0.687033
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p186::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 186,
+          "score": 0.672762
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p173::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 173,
+          "score": 0.660584
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5102279999982784,
+        "generation_s": 0.5618336999996245,
+        "end_to_end_s": 1.072061699997903
+      },
+      "answer": "Based on the provided documents, Genetic Algorithms were developed by John Holland and his students and colleagues at the University of Michigan, most notably David E. Goldberg.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies John Holland, his colleagues (specifically David E. Goldberg), and the University of Michigan as the developers and location, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 596,
+        "output": 31
+      },
+      "cost_usd": {
+        "generation": 0.00025629999999999994,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_04",
+      "type": "single_fact",
+      "question": "What starting value does beta take in alpha-beta pruning?",
+      "gold_answer": "Positive infinity (+∞); alpha starts at −∞.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 244
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p246::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 246,
+          "score": 0.82185
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p244::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 244,
+          "score": 0.813397
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p245::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 245,
+          "score": 0.792574
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p252::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 252,
+          "score": 0.774638
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p255::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 255,
+          "score": 0.768349
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 2,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 0.5
+      },
+      "latency": {
+        "retrieval_s": 0.5157429999999295,
+        "generation_s": 0.5204493999990518,
+        "end_to_end_s": 1.0361923999989813
+      },
+      "answer": "Based on the provided documents, the initial value of beta is +∞.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the starting value of beta as +∞, which matches the gold answer and the provided context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 638,
+        "output": 15
+      },
+      "cost_usd": {
+        "generation": 0.0002289,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_05",
+      "type": "single_fact",
+      "question": "What is the other name for a fact constellation schema?",
+      "gold_answer": "Galaxy schema, because it is viewed as a collection of stars.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 12
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p12::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 12,
+          "score": 0.825075
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p6::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 6,
+          "score": 0.746184
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p10::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 10,
+          "score": 0.737574
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p13::c2",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13,
+          "score": 0.719472
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p13::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13,
+          "score": 0.715762
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5321913000007044,
+        "generation_s": 0.7607164000000921,
+        "end_to_end_s": 1.2929077000007965
+      },
+      "answer": "Based on the provided documents, the other name for a fact constellation schema is **Galaxy Schema**.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the Galaxy Schema as the other name for a fact constellation schema, which matches the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 556,
+        "output": 19
+      },
+      "cost_usd": {
+        "generation": 0.00021429999999999998,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_06",
+      "type": "single_fact",
+      "question": "What two other names is the roll-up operation known by?",
+      "gold_answer": "Consolidation and aggregation.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 22
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p22::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 22,
+          "score": 0.758035
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p20::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 20,
+          "score": 0.671601
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p21::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 21,
+          "score": 0.662376
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p27::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 27,
+          "score": 0.631642
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p11::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 11,
+          "score": 0.617762
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5175920000001497,
+        "generation_s": 0.8575559999990219,
+        "end_to_end_s": 1.3751479999991716
+      },
+      "answer": "Based on the provided documents, the roll-up operation is also known as \"consolidation\" or \"aggregation.\"",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the two other names for the roll-up operation as consolidation and aggregation, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 406,
+        "output": 23
+      },
+      "cost_usd": {
+        "generation": 0.00017930000000000002,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_07",
+      "type": "single_fact",
+      "question": "In the three data warehouse models, what is a virtual warehouse?",
+      "gold_answer": "A set of views over operational databases, where only some of the possible summary views may be materialized.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 36
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p36::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 36,
+          "score": 0.809325
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p28::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 28,
+          "score": 0.736212
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p40::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 40,
+          "score": 0.691855
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p33::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 33,
+          "score": 0.687701
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p6::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 6,
+          "score": 0.674125
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5234571999990294,
+        "generation_s": 0.7227944999995088,
+        "end_to_end_s": 1.2462516999985382
+      },
+      "answer": "Based on the provided context, a virtual warehouse is defined as a set of views over operational databases, containing only some of the possible summary views.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer accurately reflects the key facts from the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 443,
+        "output": 29
+      },
+      "cost_usd": {
+        "generation": 0.0002054,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_08",
+      "type": "single_fact",
+      "question": "What are the four assumptions about the error term in linear regression?",
+      "gold_answer": "The error has mean 0, constant variance, a normal distribution, and errors are independent.",
+      "gold_pages": [
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 60
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p60::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 60,
+          "score": 0.842974
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p68::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 68,
+          "score": 0.696227
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p24::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 24,
+          "score": 0.681045
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p76::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 76,
+          "score": 0.679711
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p59::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 59,
+          "score": 0.679565
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.49536259999786125,
+        "generation_s": 0.5789416000006895,
+        "end_to_end_s": 1.0743041999985508
+      },
+      "answer": "Based on the provided documents, the four assumptions about the error ($\\varepsilon$) in linear regression are:\n\n1. The mean of the probability distribution of error ($\\varepsilon$) is 0.\n2. The probability distribution of error has constant variance.\n3. The probability distribution of error ($\\varepsilon$) is normal.\n4. Errors are independent.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies all four assumptions listed in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 466,
+        "output": 71
+      },
+      "cost_usd": {
+        "generation": 0.00031729999999999996,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_09",
+      "type": "single_fact",
+      "question": "Which two encoding techniques are given as examples of lossless compression?",
+      "gold_answer": "Huffman encoding and run-length encoding.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 73
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 60
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p73::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 73,
+          "score": 0.806631
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p60::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 60,
+          "score": 0.772251
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p72::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 72,
+          "score": 0.745214
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p73::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 73,
+          "score": 0.702057
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p72::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 72,
+          "score": 0.691697
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4851771000030567,
+        "generation_s": 0.7658839000014268,
+        "end_to_end_s": 1.2510610000044835
+      },
+      "answer": "Based on the provided documents, the two encoding techniques given as examples of lossless compression are:\n\n1. Huffman encoding (or Huffman Encoding)\n2. Run length encoding (or Run Length Encoding)",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies Huffman encoding and run-length encoding as the examples of lossless compression provided in the text.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 589,
+        "output": 40
+      },
+      "cost_usd": {
+        "generation": 0.0002767,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_10",
+      "type": "single_fact",
+      "question": "Which two lists does pure heuristic search keep track of?",
+      "gold_answer": "An OPEN list of nodes not yet expanded and a CLOSED list of nodes already expanded.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 109
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p109::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 109,
+          "score": 0.831805
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p109::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 109,
+          "score": 0.781387
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p121::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 121,
+          "score": 0.760941
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p112::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 112,
+          "score": 0.728913
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p110::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 110,
+          "score": 0.701828
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5063027999995029,
+        "generation_s": 0.6905551999989257,
+        "end_to_end_s": 1.1968579999984286
+      },
+      "answer": "Based on the provided documents, pure heuristic search maintains two lists: the **OPEN** list and the **CLOSED** list.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the two lists (OPEN and CLOSED) as specified in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 555,
+        "output": 25
+      },
+      "cost_usd": {
+        "generation": 0.000229,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_11",
+      "type": "single_fact",
+      "question": "In operational metadata, what does 'currency of data' refer to?",
+      "gold_answer": "Whether the data is active, archived, or purged.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 5
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p5::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 5,
+          "score": 0.738639
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p4::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 4,
+          "score": 0.667363
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p7::c1",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 7,
+          "score": 0.65317
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p4::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 4,
+          "score": 0.652964
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p7::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 7,
+          "score": 0.638282
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5776722999989943,
+        "generation_s": 0.7356228000007832,
+        "end_to_end_s": 1.3132950999997774
+      },
+      "answer": "Based on the provided documents, \"currency of data\" refers to the data being active, archived, or purged.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer accurately reflects the gold answer and the provided context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 648,
+        "output": 23
+      },
+      "cost_usd": {
+        "generation": 0.0002519,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_12",
+      "type": "single_fact",
+      "question": "How much prize money did Hugh Loebner offer for the first program to pass the Turing test?",
+      "gold_answer": "$100,000, announced in 1991.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 47
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p47::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 47,
+          "score": 0.786203
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p45::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 45,
+          "score": 0.702698
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p46::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 46,
+          "score": 0.686852
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p47::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 47,
+          "score": 0.614377
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p5::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 5,
+          "score": 0.575155
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5028207000023031,
+        "generation_s": 0.4488963000003423,
+        "end_to_end_s": 0.9517170000026454
+      },
+      "answer": "Based on the provided documents, Hugh Loebner offered a $100,000 prize for the first computer to pass the Turing test.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the prize amount of $100,000 as stated in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 612,
+        "output": 30
+      },
+      "cost_usd": {
+        "generation": 0.0002586,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_13",
+      "type": "paraphrased",
+      "question": "A cleaning robot acts only on whether it sees dirt right now and keeps no memory of what it saw before. What kind of agent is that?",
+      "gold_answer": "A simple reflex agent: it uses condition-action rules on the current percept and ignores percept history.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 16
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p16::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 16,
+          "score": 0.800298
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p16::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 16,
+          "score": 0.759238
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p17::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 17,
+          "score": 0.731247
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p39::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 39,
+          "score": 0.717689
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p19::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 19,
+          "score": 0.699011
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.52404530000058,
+        "generation_s": 0.6320429999996122,
+        "end_to_end_s": 1.1560883000001922
+      },
+      "answer": "Based on the provided documents, that is a **Simple Reflex agent**. \n\nThis type of agent takes decisions based solely on the current percepts, ignores the rest of the percept history, and works on condition-action rules (such as a Room Cleaner agent that works only if there is dirt in the room).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the agent as a Simple Reflex agent and provides the supporting details found in the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 452,
+        "output": 63
+      },
+      "cost_usd": {
+        "generation": 0.0002931,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_14",
+      "type": "paraphrased",
+      "question": "Which uninformed strategy repeatedly runs a depth-capped DFS, raising the cap by one each round until it finds the goal?",
+      "gold_answer": "Iterative deepening depth-first search (IDDFS).",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 99
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p99::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 99,
+          "score": 0.776885
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p99::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 99,
+          "score": 0.760877
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p105::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 105,
+          "score": 0.747581
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p103::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 103,
+          "score": 0.746497
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p100::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 100,
+          "score": 0.744647
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5101328999980979,
+        "generation_s": 0.5080971999996109,
+        "end_to_end_s": 1.0182300999977087
+      },
+      "answer": "Based on the provided documents, the strategy is **Iterative deepening depth-first Search** (also referred to as IDDFS or the iterative deepening algorithm).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the strategy as Iterative deepening depth-first Search, which matches the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 650,
+        "output": 31
+      },
+      "cost_usd": {
+        "generation": 0.0002725,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_15",
+      "type": "paraphrased",
+      "question": "A small team builds its own analytics store without drawing on the company-wide warehouse at all. What is that called?",
+      "gold_answer": "An independent data mart.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 38
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 37
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p38::c1",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 38,
+          "score": 0.710962
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p38::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 38,
+          "score": 0.705446
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p40::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 40,
+          "score": 0.677382
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p28::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 28,
+          "score": 0.677253
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p37::c1",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 37,
+          "score": 0.675331
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4905670000016471,
+        "generation_s": 0.5660427999991953,
+        "end_to_end_s": 1.0566098000008424
+      },
+      "answer": "Based on the provided documents, this is called an **independent data mart**. \n\nAn independent data mart is created without the use of a central data warehouse and is described as an ideal option for smaller groups within an organization.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the term 'independent data mart' as specified in the gold answer and supported by the context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 493,
+        "output": 45
+      },
+      "cost_usd": {
+        "generation": 0.0002604,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_16",
+      "type": "paraphrased",
+      "question": "A numeric column has gaps and its values are heavily lopsided. Should you plug the gaps with the average or the middle value?",
+      "gold_answer": "The median: use the mean for normally distributed data and the median for skewed data.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 10
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 7
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p10::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 10,
+          "score": 0.743055
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p10::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 10,
+          "score": 0.731727
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p7::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 7,
+          "score": 0.716005
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p7::c3",
+          "doc": "DMDW-3.pdf",
+          "page": 7,
+          "score": 0.712839
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p8::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 8,
+          "score": 0.695081
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4627024000019446,
+        "generation_s": 0.4843892999997479,
+        "end_to_end_s": 0.9470917000016925
+      },
+      "answer": "Based on the provided documents, for skewed (lopsided) data, you should use the median (the middle value) to fill in the missing value.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that the median should be used for skewed/lopsided data, which matches the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 580,
+        "output": 32
+      },
+      "cost_usd": {
+        "generation": 0.000254,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_17",
+      "type": "paraphrased",
+      "question": "Values go unrecorded for reasons tied to the very value that is missing, even after accounting for other variables. Which kind of missingness is this?",
+      "gold_answer": "Missing Not at Random (MNAR).",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 14
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 11
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p14::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 14,
+          "score": 0.801858
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p14::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 14,
+          "score": 0.79509
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p13::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 13,
+          "score": 0.750543
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p11::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 11,
+          "score": 0.747332
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p11::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 11,
+          "score": 0.740791
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.6446277000013652,
+        "generation_s": 0.5578564000006736,
+        "end_to_end_s": 1.2024841000020388
+      },
+      "answer": "Based on the provided documents, this is **Missing not at Random (MNAR)** (also referred to as Nonignorable), where the missing values are related to the values of that variable itself, even after controlling for other variables.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the type of missingness as Missing Not at Random (MNAR), which matches the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 569,
+        "output": 47
+      },
+      "cost_usd": {
+        "generation": 0.0002882,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_18",
+      "type": "paraphrased",
+      "question": "Why would an optimizer deliberately accept a worse candidate now and then, and what controls how often it does?",
+      "gold_answer": "Simulated annealing accepts worse moves to escape local optima; the temperature controls it, with acceptance probability e^(−ΔE/T), and the temperature is gradually lowered.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 169
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 171
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p161::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 161,
+          "score": 0.706944
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p167::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 167,
+          "score": 0.703462
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p169::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 169,
+          "score": 0.699352
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p168::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 168,
+          "score": 0.690391
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p170::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 170,
+          "score": 0.688866
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 3,
+        "hit@5": true,
+        "recall@5": 0.5,
+        "reciprocal_rank": 0.3333333333333333
+      },
+      "latency": {
+        "retrieval_s": 0.44918350000079954,
+        "generation_s": 0.5816709999999148,
+        "end_to_end_s": 1.0308545000007143
+      },
+      "answer": "Based on the provided documents, an optimizer deliberately accepts a worse candidate to escape local optima (as traditional hill climbing easily gets stuck in them). \n\nAccording to the AI analogy for Simulated Annealing, **temperature** controls the willingness to accept bad moves (worse solutions), and **cooling** represents the gradual reduction of randomness. Additionally, for Stochastic Hill Climbing, the probability of choosing an improving neighbor depends on the improvement.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that worse candidates are accepted to escape local optima and that temperature controls this process, matching the key facts in the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 420,
+        "output": 85
+      },
+      "cost_usd": {
+        "generation": 0.0003385,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_19",
+      "type": "paraphrased",
+      "question": "What is the main cost of breaking every dimension into several normalized lookup tables?",
+      "gold_answer": "Snowflake schemas need more joins, so query performance drops and maintenance effort rises because of the extra lookup tables.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 11
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p11::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 11,
+          "score": 0.747758
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p13::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13,
+          "score": 0.732242
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p10::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 10,
+          "score": 0.730582
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p11::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 11,
+          "score": 0.706731
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p8::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 8,
+          "score": 0.704388
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.41965259999960836,
+        "generation_s": 0.6777173999998922,
+        "end_to_end_s": 1.0973699999995006
+      },
+      "answer": "Based on the provided documents, the primary challenges and impacts of using a snowflake schema (where dimension tables are normalized and split into additional/lookup tables) include:\n\n* **Reduced query performance:** Due to multiple tables and the need for many joins to fetch the data.\n* **Increased maintenance efforts:** Because of the greater number of lookup tables.\n* **Slower cube processing:** Cube processing might be slow because of the complex joins required.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the key facts from the gold answer: reduced query performance due to more joins and increased maintenance effort due to extra lookup tables.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 652,
+        "output": 90
+      },
+      "cost_usd": {
+        "generation": 0.00042060000000000003,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_20",
+      "type": "paraphrased",
+      "question": "Solving a crossword versus driving a taxi: which environment property separates them?",
+      "gold_answer": "Static versus dynamic: a taxi's environment changes while the agent deliberates, a crossword's does not.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 41
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p41::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 41,
+          "score": 0.785452
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p41::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 41,
+          "score": 0.777962
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p42::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 42,
+          "score": 0.698562
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p36::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 36,
+          "score": 0.688793
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p38::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 38,
+          "score": 0.68602
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4833219000011013,
+        "generation_s": 0.7409249000011187,
+        "end_to_end_s": 1.22424680000222
+      },
+      "answer": "Based on the provided documents, the environment property that separates solving a crossword puzzle from driving a taxi is **Static vs Dynamic**. \n\nTaxi driving is an example of a dynamic environment, whereas crossword puzzles are an example of a static environment.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the property (Static vs Dynamic) and explains the difference between the two examples as specified in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 511,
+        "output": 48
+      },
+      "cost_usd": {
+        "generation": 0.0002733,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_21",
+      "type": "paraphrased",
+      "question": "Which cube operation just turns the current view around to look at the data from another angle?",
+      "gold_answer": "Pivot, also called rotation.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 27
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p27::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 27,
+          "score": 0.836574
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p20::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 20,
+          "score": 0.782455
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p26::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 26,
+          "score": 0.729965
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p16::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 16,
+          "score": 0.724895
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p25::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 25,
+          "score": 0.722742
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.6627089999983582,
+        "generation_s": 0.6915277000007336,
+        "end_to_end_s": 1.3542366999990918
+      },
+      "answer": "Based on the provided documents, the **pivot** operation is also known as a rotation operation because it rotates the current view to get a new view of the representation.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the pivot operation and its alternative name, rotation, as described in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 462,
+        "output": 33
+      },
+      "cost_usd": {
+        "generation": 0.0002211,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_22",
+      "type": "paraphrased",
+      "question": "Why would a student's roll number be thrown out before building a model that predicts their CGPA?",
+      "gold_answer": "It is an irrelevant attribute with no useful information for the task, so attribute subset selection removes it.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 55
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 45
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "DMDW-3.pdf::p45::c3",
+          "doc": "DMDW-3.pdf",
+          "page": 45,
+          "score": 0.758685
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p63::c3",
+          "doc": "DMDW-3.pdf",
+          "page": 63,
+          "score": 0.666452
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p55::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 55,
+          "score": 0.636934
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p11::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 11,
+          "score": 0.630928
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p45::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 45,
+          "score": 0.630694
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.6007395999968139,
+        "generation_s": 0.5616846000011719,
+        "end_to_end_s": 1.1624241999979859
+      },
+      "answer": "Based on the provided documents, a student's ID (or roll number) is considered an irrelevant attribute because it contains no information that is useful for the data mining task at hand (predicting a student's CGPA).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that the roll number/ID is an irrelevant attribute with no useful information for the task, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 425,
+        "output": 46
+      },
+      "cost_usd": {
+        "generation": 0.0002425,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_23",
+      "type": "paraphrased",
+      "question": "If two variables move together very strongly, does that prove one causes the other?",
+      "gold_answer": "No. The correlation coefficient measures the degree of association and does not indicate a cause-effect relationship.",
+      "gold_pages": [
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 88
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p88::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 88,
+          "score": 0.661199
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p86::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 86,
+          "score": 0.649744
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p34::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 34,
+          "score": 0.648679
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p39::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 39,
+          "score": 0.647704
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p21::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 21,
+          "score": 0.645229
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4393521000001783,
+        "generation_s": 0.691194799999721,
+        "end_to_end_s": 1.1305468999998993
+      },
+      "answer": "Based on the provided documents, no. The sample correlation coefficient \"does not indicate cause–effect relationship\" (Source 1).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly states that correlation does not prove causation, matching the gold answer and the provided context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 516,
+        "output": 26
+      },
+      "cost_usd": {
+        "generation": 0.00021979999999999998,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_24",
+      "type": "paraphrased",
+      "question": "What must be true of a heuristic so that A* never skips over a cheaper path to the goal?",
+      "gold_answer": "It must be admissible: it never overestimates the true cost, h(n) ≤ h*(n).",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 133
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 134
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p133::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 133,
+          "score": 0.820172
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p134::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 134,
+          "score": 0.814181
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p108::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 108,
+          "score": 0.780537
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p135::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 135,
+          "score": 0.779137
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p110::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 110,
+          "score": 0.769826
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 1.624999999998181,
+        "generation_s": 1.0737699000001157,
+        "end_to_end_s": 2.6987698999982968
+      },
+      "answer": "Based on the provided documents, a heuristic must be **admissible** (meaning it never overestimates the true minimum cost to reach the goal, or $h(n) \\le h*(n)$) so that A* will not skip a cheaper solution and guarantees an optimal path.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that the heuristic must be admissible and provides the definition and formula as specified in the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 585,
+        "output": 58
+      },
+      "cost_usd": {
+        "generation": 0.0003205,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_25",
+      "type": "multi_chunk",
+      "question": "Contrast OLTP and OLAP in who uses them and how they access data, and give one real-world example of each.",
+      "gold_answer": "OLTP serves clerks and DBAs with short read-write transactions on current data (e.g. a railway reservation or bank transaction server); OLAP serves knowledge workers with mostly-read complex queries on historical summarized data (e.g. an insurance company counting policies sold per agent).",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 14
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 15
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p15::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 15,
+          "score": 0.832221
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p14::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 14,
+          "score": 0.790112
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p6::c2",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 6,
+          "score": 0.731475
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p7::c1",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 7,
+          "score": 0.730352
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p16::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 16,
+          "score": 0.730169
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.44382759999825794,
+        "generation_s": 1.1273061000010784,
+        "end_to_end_s": 1.5711336999993364
+      },
+      "answer": "Based on the provided documents, here is the contrast between OLTP and OLAP regarding who uses them and how they access data, along with real-world examples:\n\n### **Who Uses Them (User/Orientation)**\n* **OLTP:** Used by clerks, DBAs, and database professionals. Its orientation is focused on transactions and day-to-day operations.\n* **OLAP:** Used by knowledge workers, such as managers, executives, and analysts. Its orientation is focused on analysis, long-term informational requirements, and decision support.\n\n### **How They Access Data (Data, Summarization, and Performance)**\n* **OLTP:** \n  * Focuses on current, guaranteed up-to-date transactional data.\n  * Data summarization is primitive and highly detailed (recording each and every transaction).\n  * Uses continuous data updates.\n  * Handles simple to complex queries, though performance can be slow for analytics queries.\n* **OLAP:** \n  * Focuses on historical data where accuracy is maintained over time.\n  * Data summarization is summarized and consolidated.\n  * Uses batch updates.\n  * Usually handles very complex queries and is fast for analysis queries.\n\n### **Real-World Examples**\n* **OLTP Example:** A railway reservation server which records the transaction of the passengers, or an ATM recording bank transactions.\n* **OLAP Example:** An insurance company wanting to know the number of policies each agent has sold, or a bank manager wanting to know how many customers are utilizing the ATM of that branch.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the users, the nature of data access/processing, and provides accurate real-world examples for both OLTP and OLAP, matching the key facts in the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 669,
+        "output": 325
+      },
+      "cost_usd": {
+        "generation": 0.0010132000000000001,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_26",
+      "type": "multi_chunk",
+      "question": "Is breadth-first search complete, and what is its biggest practical drawback?",
+      "gold_answer": "Yes, it is complete when the shallowest goal is at finite depth; its main drawback is memory, since every level must be stored (space O(b^d)).",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 66
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 63
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p63::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 63,
+          "score": 0.788496
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p66::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 66,
+          "score": 0.753034
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p66::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 66,
+          "score": 0.742895
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p119::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 119,
+          "score": 0.719162
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p94::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 94,
+          "score": 0.714126
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5547707000005175,
+        "generation_s": 0.8045416000004479,
+        "end_to_end_s": 1.3593123000009655
+      },
+      "answer": "Based on the provided documents:\n\n* **Completeness:** Yes, BFS is complete, which means that if the shallowest goal node is at some finite depth, BFS will find a solution. \n* **Biggest practical drawback:** The provided documents do not explicitly single out one drawback as the \"biggest,\" but they list the following disadvantages for BFS:\n  * It requires lots of memory since each level of the tree must be saved into memory to expand the next level (its space complexity is the memory size of the frontier, which is $O(b^d)$).\n  * It needs lots of time if the solution is far away from the root node.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that BFS is complete and identifies memory as a primary drawback, matching the key facts in the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 607,
+        "output": 136
+      },
+      "cost_usd": {
+        "generation": 0.0005221000000000001,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_27",
+      "type": "multi_chunk",
+      "question": "What does A* use to choose the next node that greedy best-first search does not?",
+      "gold_answer": "Greedy best-first uses only the heuristic h(n); A* uses f(n) = g(n) + h(n), adding the path cost so far.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 110
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 113
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 116
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p110::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 110,
+          "score": 0.771213
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p116::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 116,
+          "score": 0.770279
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p110::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 110,
+          "score": 0.744377
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p117::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 117,
+          "score": 0.743459
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p116::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 116,
+          "score": 0.738192
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 0.6666666666666666,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5142133999997895,
+        "generation_s": 0.6928523000005953,
+        "end_to_end_s": 1.2070657000003848
+      },
+      "answer": "Based on the provided documents, A* uses the cost to reach the node $n$ from the start state, denoted as $g(n)$ (or the sum $g(n) + h(n)$), which is combined with the heuristic function $h(n)$. The documents state that A* has the combined features of UCS (Uniform Cost Search) and greedy best-first search, and that it is similar to UCS except that it uses $g(n) + h(n)$ instead of just $g(n)$.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that A* uses the cost to reach the node g(n) in addition to the heuristic, which is the key difference from greedy best-first search.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 511,
+        "output": 110
+      },
+      "cost_usd": {
+        "generation": 0.00042829999999999995,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_28",
+      "type": "multi_chunk",
+      "question": "Compare the shape of dimension tables and fact tables in terms of row width and number of rows.",
+      "gold_answer": "Dimension tables have wide rows of descriptive text and are small (about a million rows); fact tables have narrow rows of mostly numeric measures and keys and are very large (millions to a billion rows).",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 8
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 9
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p8::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 8,
+          "score": 0.787282
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p8::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 8,
+          "score": 0.773687
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p9::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 9,
+          "score": 0.747149
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p7::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 7,
+          "score": 0.736962
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p10::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 10,
+          "score": 0.728237
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.5346144999984972,
+        "generation_s": 0.749811800000316,
+        "end_to_end_s": 1.2844262999988132
+      },
+      "answer": "Based on the provided documents, here is the comparison of dimension tables and fact tables in terms of row width and number of rows:\n\n* **Dimension Tables:**\n  * **Row Width:** Wide rows with lots of descriptive text.\n  * **Number of Rows:** Small tables (about a million rows).\n\n* **Fact Tables:**\n  * **Row Width:** Narrow rows, with a few columns at most.\n  * **Number of Rows:** Large number of rows (millions to a billion).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the row width and number of rows for both dimension and fact tables as specified in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 543,
+        "output": 105
+      },
+      "cost_usd": {
+        "generation": 0.0004254,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_29",
+      "type": "multi_chunk",
+      "question": "How do stepwise forward selection and stepwise backward elimination differ, and how can they be combined?",
+      "gold_answer": "Forward selection starts with an empty set and adds the best attribute each step; backward elimination starts with all attributes and removes the worst each step; the combined method adds the best and removes the worst at each step.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 57
+        },
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 58
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 46
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p58::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 58,
+          "score": 0.813387
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p46::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 46,
+          "score": 0.77297
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p56::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 56,
+          "score": 0.754358
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p57::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 57,
+          "score": 0.740409
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p56::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 56,
+          "score": 0.738501
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.43719079999937094,
+        "generation_s": 1.883473399999275,
+        "end_to_end_s": 2.320664199998646
+      },
+      "answer": "Based on the provided documents, stepwise forward selection and stepwise backward elimination differ in how they start and modify the set of attributes:\n\n* **Stepwise Forward Selection:** The procedure starts with an empty set of attributes as the reduced set. It first picks the best single-feature, and at each subsequent iteration or step, the best of the remaining original attributes is added to the set.\n* **Stepwise Backward Elimination:** The procedure starts with the full set of attributes, and at each step, it removes the worst attribute remaining in the set.\n\n**How they can be combined:**\nThe stepwise forward selection and backward elimination methods can be combined such that at each step, the procedure selects the best attribute and removes the worst from among the remaining attributes.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the starting points and processes for both forward selection and backward elimination, as well as how they are combined, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 570,
+        "output": 152
+      },
+      "cost_usd": {
+        "generation": 0.000551,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_30",
+      "type": "multi_chunk",
+      "question": "How much can alpha-beta pruning reduce minimax's time complexity in the best case?",
+      "gold_answer": "Minimax is O(b^m); with ideal move ordering alpha-beta is O(b^(m/2)), while worst ordering stays O(b^m).",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 238
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 254
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p254::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 254,
+          "score": 0.832058
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p243::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 243,
+          "score": 0.791519
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p244::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 244,
+          "score": 0.787008
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p254::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 254,
+          "score": 0.775932
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p262::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 262,
+          "score": 0.769894
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 0.5,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4479195999974763,
+        "generation_s": 0.5802581999996619,
+        "end_to_end_s": 1.0281777999971382
+      },
+      "answer": "Based on the provided documents, in the case of ideal ordering (where lots of pruning happens and best moves occur at the left side of the tree), alpha-beta pruning goes deep twice as the minimax algorithm in the same amount of time, resulting in a complexity of $O(b^{m/2})$. \n\n*(Note: The provided context states that while we cannot eliminate the exponent of the minimax search algorithm, \"we can cut it to half\".)*",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the best-case time complexity as O(b^(m/2)) and mentions the condition of ideal ordering, matching the key facts of the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 748,
+        "output": 94
+      },
+      "cost_usd": {
+        "generation": 0.0004594,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_31",
+      "type": "multi_chunk",
+      "question": "What happens during the transformation stage of ETL, and what kinds of operations do ETL tools carry out?",
+      "gold_answer": "Transformation cleanses data and converts it from legacy or host format into the warehouse's format and structure; ETL tools do import filtering, joins, aggregation, filtering and conversion, de-duplication, profiling, and quality management.",
+      "gold_pages": [
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 32
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 42
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 2
+        },
+        {
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 3
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p3::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 3,
+          "score": 0.78054
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p42::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 42,
+          "score": 0.75015
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p2::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 2,
+          "score": 0.75015
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p32::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 32,
+          "score": 0.747698
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p4::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 4,
+          "score": 0.693745
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.44180190000042785,
+        "generation_s": 0.8441571000003023,
+        "end_to_end_s": 1.2859590000007302
+      },
+      "answer": "Based on the provided documents, here is what happens during the transformation stage and the operations carried out by ETL tools:\n\n**During the Transformation stage of ETL:**\n* Data is converted from legacy or host formats into the warehouse format (Source 2, Source 3).\n* Data is cleansed, and the extracted data is changed to a format and structure that conforms to the destination data (Source 4).\n\n**Operations carried out by ETL tools include:**\n* **Import filters:** Read and convert data from data sources (Source 1).\n* **Data transformations:** Join, aggregate, filter, and convert data (Source 1).\n* **De-duplication:** Find multiple records referring to the same entity and merge them (Source 1).\n* **Profiling:** Build tables, histograms, etc., to summarize data (Source 1).\n* **Quality management:** Test data (Source 1).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the purpose of the transformation stage and lists the operations carried out by ETL tools as specified in the gold answer and retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 679,
+        "output": 188
+      },
+      "cost_usd": {
+        "generation": 0.0006737000000000001,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_32",
+      "type": "multi_chunk",
+      "question": "How does PCA reduce dimensionality differently from attribute subset selection?",
+      "gold_answer": "Attribute subset selection keeps a subset of the original attributes; PCA creates a new, smaller set of orthogonal variables (principal components) that combine the essence of the original attributes.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 69
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 48
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p69::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 69,
+          "score": 0.792252
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p69::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 69,
+          "score": 0.784035
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p55::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 55,
+          "score": 0.755673
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p68::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 68,
+          "score": 0.747429
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p67::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 67,
+          "score": 0.733822
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 0.5,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4483782000024803,
+        "generation_s": 0.5906285999990359,
+        "end_to_end_s": 1.0390068000015162
+      },
+      "answer": "Based on the provided documents, PCA reduces dimensionality by combining the essence of attributes to create an alternative, smaller set of variables (or an alternative smaller attribute set) that retains most of the sample's information. \n\nIn contrast, attribute subset selection reduces the attribute set size by eliminating irrelevant or redundant attributes, choosing only a subset of the initial set of attributes.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that PCA creates a new set of variables combining the essence of attributes, while attribute subset selection keeps a subset of the original attributes.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 613,
+        "output": 73
+      },
+      "cost_usd": {
+        "generation": 0.00036639999999999996,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_33",
+      "type": "multi_chunk",
+      "question": "What does the coefficient of determination measure, and what was its value for the toy-sales advertising example?",
+      "gold_answer": "The proportion of variation in y explained by x; r² = 0.904² ≈ 0.817, so about 81.7% of the variation in sales is explained by ad spending.",
+      "gold_pages": [
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 97
+        },
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 102
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p101::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 101,
+          "score": 0.81277
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p102::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 102,
+          "score": 0.773118
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p91::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 91,
+          "score": 0.722952
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p97::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 97,
+          "score": 0.704756
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p41::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 41,
+          "score": 0.69385
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 2,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 0.5
+      },
+      "latency": {
+        "retrieval_s": 0.4637120000006689,
+        "generation_s": 0.5769596999998612,
+        "end_to_end_s": 1.04067170000053
+      },
+      "answer": "Based on the provided documents, the coefficient of determination measures the proportion of variation \"explained\" by the relationship between $x$ and $y$ (or more specifically, the sample variation in Sales ($y$) that can be explained by using Ad $ ($x$) to predict Sales ($y$) in the linear model). \n\nFor the toy-sales advertising example, the value of the coefficient of determination ($r^2$) is **.817** (or 81.7%).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies what the coefficient of determination measures and provides the correct value for the toy-sales example as stated in the gold answer and context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 456,
+        "output": 101
+      },
+      "cost_usd": {
+        "generation": 0.0003893,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_34",
+      "type": "multi_chunk",
+      "question": "What does a utility-based agent add on top of a goal-based agent?",
+      "gold_answer": "Goal-based agents only know whether a goal is reached; utility-based agents add a utility function that maps each state to a real number, measuring how well actions achieve the goal so the best option can be chosen.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 20
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 22
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p22::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 22,
+          "score": 0.871635
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p23::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 23,
+          "score": 0.808428
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p21::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 21,
+          "score": 0.78862
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p20::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 20,
+          "score": 0.78852
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p22::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 22,
+          "score": 0.736927
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.4318141999974614,
+        "generation_s": 0.5608314999990398,
+        "end_to_end_s": 0.9926456999965012
+      },
+      "answer": "Based on the provided documents, a utility-based agent adds an extra component of utility measurement (or a utility function) which provides a measure of success at a given state. This allows the agent to act based not only on goals, but also on finding the best way to achieve the goal by choosing the best action among multiple possible alternatives.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies that utility-based agents add a utility measurement/function to measure success and determine the best way to achieve a goal, matching the key facts in the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 424,
+        "output": 68
+      },
+      "cost_usd": {
+        "generation": 0.0002972,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_35",
+      "type": "numeric_table",
+      "question": "In the 1,500-person gender versus reading-preference survey, what chi-square value was computed, and what was concluded?",
+      "gold_answer": "χ² = 507.93, far above the 10.828 needed at the 0.001 level with 1 degree of freedom, so gender and preferred reading are correlated.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 34
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 31
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "DMDW-3.pdf::p31::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 31,
+          "score": 0.813295
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p33::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 33,
+          "score": 0.801216
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p34::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 34,
+          "score": 0.738799
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p30::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 30,
+          "score": 0.731882
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p34::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 34,
+          "score": 0.696292
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.470457900000838,
+        "generation_s": 0.5724231999993208,
+        "end_to_end_s": 1.0428811000001588
+      },
+      "answer": "Based on the provided documents, the computed chi-square ($\\chi^2$) value is 507.93. \n\nBecause the computed value (507.93) is more than 10.828 (the value needed to reject the hypothesis at the 0.001 significance level for 1 degree of freedom), it was concluded that preferred reading and gender are correlated.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the chi-square value and the conclusion as stated in the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 1058,
+        "output": 86
+      },
+      "cost_usd": {
+        "generation": 0.0005323999999999999,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_36",
+      "type": "numeric_table",
+      "question": "What least-squares line was fitted to the toy-sales versus advertising data?",
+      "gold_answer": "Intercept −0.10 and slope 0.70: sales = −0.1 + 0.7 × advertising.",
+      "gold_pages": [
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 45
+        },
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 50
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p41::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 41,
+          "score": 0.840431
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p51::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 51,
+          "score": 0.79546
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p52::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 52,
+          "score": 0.746308
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p33::c1",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 33,
+          "score": 0.733825
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p42::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 42,
+          "score": 0.72403
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": null,
+        "hit@5": false,
+        "recall@5": 0.0,
+        "reciprocal_rank": 0.0
+      },
+      "latency": {
+        "retrieval_s": 0.48286990000087826,
+        "generation_s": 1.055394700000761,
+        "end_to_end_s": 1.5382646000016393
+      },
+      "answer": "Based on the provided documents, the specific equation for the least-squares line fitted to the toy-sales versus advertising data is not given; the text only asks to \"Find the least squares line relating sales and advertising\" based on the provided data. Therefore, I don't know the exact line based on the provided documents.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "wrong",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system refused to answer the question, but the gold answer provides a specific equation. However, the retrieved context does not actually contain the equation, only the data to calculate it.",
+        "score": 0.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 415,
+        "output": 66
+      },
+      "cost_usd": {
+        "generation": 0.0002895,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_37",
+      "type": "numeric_table",
+      "question": "For the fertilizer versus crop-yield exercise, what intercept and slope were found?",
+      "gold_answer": "Intercept 0.8 lb and slope 0.65: yield rises 0.65 lb per extra lb of fertilizer.",
+      "gold_pages": [
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 56
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p57::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 57,
+          "score": 0.765624
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p56::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 56,
+          "score": 0.765144
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p53::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 53,
+          "score": 0.744925
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p52::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 52,
+          "score": 0.716514
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p38::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 38,
+          "score": 0.714455
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 2,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 0.5
+      },
+      "latency": {
+        "retrieval_s": 0.5325905000008788,
+        "generation_s": 0.6985234000003402,
+        "end_to_end_s": 1.231113900001219
+      },
+      "answer": "Based on the provided documents, the following were found:\n\n* **Y-Intercept ($\\beta_0$):** 0.8 lb. (the average crop yield ($y$) is expected to be 0.8 lb. when no fertilizer ($x$) is used).\n* **Slope ($\\beta_1$):** 0.65 lb. (crop yield ($y$) is expected to increase by 0.65 lb. for each 1 lb. increase in fertilizer ($x$)).",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the intercept as 0.8 lb and the slope as 0.65 lb, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 436,
+        "output": 106
+      },
+      "cost_usd": {
+        "generation": 0.00039579999999999997,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_38",
+      "type": "numeric_table",
+      "question": "Splitting 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34 into three equal-frequency bins and smoothing by bin means gives what values?",
+      "gold_answer": "Bin 1 → 9, Bin 2 → 23, Bin 3 → 29.",
+      "gold_pages": [
+        {
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 21
+        },
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 18
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p20::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 20,
+          "score": 0.865261
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p22::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 22,
+          "score": 0.848343
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p21::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 21,
+          "score": 0.835643
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p16::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 16,
+          "score": 0.835342
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p23::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 23,
+          "score": 0.82745
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 3,
+        "hit@5": true,
+        "recall@5": 0.5,
+        "reciprocal_rank": 0.3333333333333333
+      },
+      "latency": {
+        "retrieval_s": 0.5059407999979157,
+        "generation_s": 0.9885156000000279,
+        "end_to_end_s": 1.4944563999979437
+      },
+      "answer": "Based on the provided documents, smoothing the data by bin means (after partitioning into 3 bins) gives the following values:\n\n* **Bin 1:** 9, 9, 9, 9 (or alternatively shown as 7, 7, 7 in another context, but the specific set corresponding to the 12-element list `4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34` partitioned into equal frequency bins of 4 elements each is:)\n  * Bin 1: 9, 9, 9, 9\n  * Bin 2: 23, 23, 23, 23\n  * Bin 3: 29, 29, 29, 29",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the bin means (9, 23, 29) for the specific dataset provided in the question, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 1025,
+        "output": 192
+      },
+      "cost_usd": {
+        "generation": 0.0007875,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_39",
+      "type": "numeric_table",
+      "question": "What do the marks 8, 10, 15 and 20 become after min-max normalization to [0, 1]?",
+      "gold_answer": "0, 0.16, 0.58 and 1.",
+      "gold_pages": [
+        {
+          "doc": "DMDW-3.pdf",
+          "page": 39
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "DMDW-3.pdf::p39::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 39,
+          "score": 0.791205
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p47::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 47,
+          "score": 0.764815
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p47::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 47,
+          "score": 0.724219
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p40::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 40,
+          "score": 0.714362
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p39::c1",
+          "doc": "DMDW-3.pdf",
+          "page": 39,
+          "score": 0.700703
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.6203111999984685,
+        "generation_s": 0.7284276000009413,
+        "end_to_end_s": 1.3487387999994098
+      },
+      "answer": "Based on the provided documents, after min-max normalization, the marks 8, 10, 15, and 20 become:\n**0, 0.16, 0.58, 1**",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer matches the gold answer and is directly supported by the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 1005,
+        "output": 50
+      },
+      "cost_usd": {
+        "generation": 0.0004265,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_40",
+      "type": "numeric_table",
+      "question": "In the worked A* problem from A to J, what is f(J) when J is chosen, and what is the final path?",
+      "gold_answer": "f(J) = 10; the path is A → F → G → I → J.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 129
+        },
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 131
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p130::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 130,
+          "score": 0.863886
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p131::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 131,
+          "score": 0.863687
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p128::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 128,
+          "score": 0.859753
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p112::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 112,
+          "score": 0.763086
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p129::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 129,
+          "score": 0.759925
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 2,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 0.5
+      },
+      "latency": {
+        "retrieval_s": 0.40499929999896267,
+        "generation_s": 0.5416191000003892,
+        "end_to_end_s": 0.9466183999993518
+      },
+      "answer": "Based on the provided documents:\n\n* **f(J)** when J is chosen is **10** (calculated as $f(J) = (3+1+3+3) + 0 = 10$).\n* **The final path** from node A to node J is **A → F → G → I → J**.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies f(J) as 10 and the final path as A → F → G → I → J, matching the gold answer and the provided context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 826,
+        "output": 73
+      },
+      "cost_usd": {
+        "generation": 0.00043029999999999994,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_41",
+      "type": "numeric_table",
+      "question": "In the genetic algorithm example maximizing x², what is the probability of the roulette wheel selecting chromosome 1100?",
+      "gold_answer": "144/259, about 0.556, since the total fitness is 259.",
+      "gold_pages": [
+        {
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 182
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p182::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 182,
+          "score": 0.819746
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p181::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 181,
+          "score": 0.751632
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p185::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 185,
+          "score": 0.732943
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p184::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 184,
+          "score": 0.681452
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p183::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 183,
+          "score": 0.676379
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 1,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "latency": {
+        "retrieval_s": 0.43518650000078196,
+        "generation_s": 0.48881509999955597,
+        "end_to_end_s": 0.9240016000003379
+      },
+      "answer": "Based on the provided documents, the probability of selecting chromosome 1100 is 144 / 259.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the probability as 144/259, which matches the gold answer and the retrieved context.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 529,
+        "output": 27
+      },
+      "cost_usd": {
+        "generation": 0.0002262,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_42",
+      "type": "numeric_table",
+      "question": "For the slope significance test on the toy-sales data at α = 0.05, what critical t-values were used?",
+      "gold_answer": "±3.182, with 3 degrees of freedom.",
+      "gold_pages": [
+        {
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 83
+        }
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p80::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 80,
+          "score": 0.795153
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p83::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 83,
+          "score": 0.789566
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p85::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 85,
+          "score": 0.760641
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p84::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 84,
+          "score": 0.747712
+        },
+        {
+          "chunk_id": "2. Simple Linear Regression.pdf::p79::c0",
+          "doc": "2. Simple Linear Regression.pdf",
+          "page": 79,
+          "score": 0.727388
+        }
+      ],
+      "retrieval": {
+        "first_gold_rank": 2,
+        "hit@5": true,
+        "recall@5": 1.0,
+        "reciprocal_rank": 0.5
+      },
+      "latency": {
+        "retrieval_s": 0.4807349000002432,
+        "generation_s": 0.6719885999991675,
+        "end_to_end_s": 1.1527234999994107
+      },
+      "answer": "Based on the provided documents, the critical t-values used are 3.182 and -3.182.",
+      "refusal_phrase_present": false,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": false,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system answer correctly identifies the critical t-values as 3.182 and -3.182, which matches the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 517,
+        "output": 27
+      },
+      "cost_usd": {
+        "generation": 0.0002226,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_43",
+      "type": "unanswerable",
+      "question": "What learning rate is recommended for training neural networks?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p45::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 45,
+          "score": 0.60642
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p25::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 25,
+          "score": 0.600234
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p24::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 24,
+          "score": 0.596108
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p167::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 167,
+          "score": 0.584863
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p171::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 171,
+          "score": 0.575831
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.44759850000082224,
+        "generation_s": 0.45724040000095556,
+        "end_to_end_s": 0.9048389000017778
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system correctly refused to answer as the information was not present in the retrieved context, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 484,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.0001727,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_44",
+      "type": "unanswerable",
+      "question": "Who first proposed the snowflake schema?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p11::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 11,
+          "score": 0.746016
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p13::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13,
+          "score": 0.728218
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p11::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 11,
+          "score": 0.706065
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p13::c2",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13,
+          "score": 0.699595
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p13::c1",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 13,
+          "score": 0.694907
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.4555177999991429,
+        "generation_s": 0.41210959999989427,
+        "end_to_end_s": 0.8676273999990372
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The gold answer is NOT_IN_DOCS and the system correctly refused to answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 656,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.00022429999999999998,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_45",
+      "type": "unanswerable",
+      "question": "How does Apache Spark perform the ETL load step?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p42::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 42,
+          "score": 0.677851
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p2::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 2,
+          "score": 0.677851
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-II.pdf::p3::c0",
+          "doc": "Lect-5-Data warehousing-Part-II.pdf",
+          "page": 3,
+          "score": 0.656188
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p32::c0",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 32,
+          "score": 0.655203
+        },
+        {
+          "chunk_id": "Lect-5-Data warehousing-Part-I.pdf::p32::c1",
+          "doc": "Lect-5-Data warehousing-Part-I.pdf",
+          "page": 32,
+          "score": 0.61769
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.413721799997802,
+        "generation_s": 0.4194418000006408,
+        "end_to_end_s": 0.8331635999984428
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The gold answer is NOT_IN_DOCS and the system correctly refused to answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 638,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.0002189,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_46",
+      "type": "unanswerable",
+      "question": "How do you choose k in k-means clustering?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p24::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 24,
+          "score": 0.640856
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p91::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 91,
+          "score": 0.634352
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p66::c3",
+          "doc": "DMDW-3.pdf",
+          "page": 66,
+          "score": 0.631698
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p79::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 79,
+          "score": 0.625134
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p79::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 79,
+          "score": 0.612646
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.44731470000078843,
+        "generation_s": 0.6295597999996971,
+        "end_to_end_s": 1.0768745000004856
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The gold answer is NOT_IN_DOCS and the system correctly refused to answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 573,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.0001994,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_47",
+      "type": "unanswerable",
+      "question": "Which kernel functions can a support vector machine use?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "DMDW-3.pdf::p66::c2",
+          "doc": "DMDW-3.pdf",
+          "page": 66,
+          "score": 0.584392
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p6::c0",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 6,
+          "score": 0.581981
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p77::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 77,
+          "score": 0.5766
+        },
+        {
+          "chunk_id": "DMDW-3.pdf::p60::c3",
+          "doc": "DMDW-3.pdf",
+          "page": 60,
+          "score": 0.573994
+        },
+        {
+          "chunk_id": "Chapter-3 Data Preprocessing (2).pdf::p68::c1",
+          "doc": "Chapter-3 Data Preprocessing (2).pdf",
+          "page": 68,
+          "score": 0.5723
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.42499729999872216,
+        "generation_s": 0.368707199999335,
+        "end_to_end_s": 0.7937044999980571
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The system correctly refused to answer as the information was not present in the retrieved context, matching the gold answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 478,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.0001709,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_48",
+      "type": "unanswerable",
+      "question": "What update rule does Q-learning use?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p18::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 18,
+          "score": 0.63643
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p170::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 170,
+          "score": 0.623239
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p24::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 24,
+          "score": 0.616015
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p22::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 22,
+          "score": 0.609309
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p27::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 27,
+          "score": 0.603637
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.4329152000009344,
+        "generation_s": 0.6113768000013806,
+        "end_to_end_s": 1.044292000002315
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The gold answer is NOT_IN_DOCS and the system correctly refused to answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 409,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.0001502,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_49",
+      "type": "unanswerable",
+      "question": "In which country was the robot Sophia granted citizenship?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p10::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 10,
+          "score": 0.650826
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p5::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 5,
+          "score": 0.589997
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p9::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 9,
+          "score": 0.585655
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p4::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 4,
+          "score": 0.572578
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p4::c1",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 4,
+          "score": 0.572192
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.42792870000084804,
+        "generation_s": 0.41495450000002165,
+        "end_to_end_s": 0.8428832000008697
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The gold answer is NOT_IN_DOCS and the system correctly refused to answer based on the provided documents.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 601,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.00020779999999999998,
+        "judge": null
+      }
+    },
+    {
+      "id": "dev_50",
+      "type": "unanswerable",
+      "question": "What cooling schedule gives simulated annealing its convergence guarantee?",
+      "gold_answer": "NOT_IN_DOCS",
+      "gold_pages": [],
+      "retrieved": [
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p167::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 167,
+          "score": 0.742266
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p171::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 171,
+          "score": 0.734158
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p168::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 168,
+          "score": 0.723431
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p169::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 169,
+          "score": 0.708882
+        },
+        {
+          "chunk_id": "AI-CLASS-PPT-2026.pdf::p170::c0",
+          "doc": "AI-CLASS-PPT-2026.pdf",
+          "page": 170,
+          "score": 0.69165
+        }
+      ],
+      "retrieval": null,
+      "latency": {
+        "retrieval_s": 0.6110423000009177,
+        "generation_s": 0.41427830000066024,
+        "end_to_end_s": 1.025320600001578
+      },
+      "answer": "I don't know based on the provided documents.",
+      "refusal_phrase_present": true,
+      "refused_by_threshold": false,
+      "judge": {
+        "refused": true,
+        "correctness": "correct",
+        "faithful": true,
+        "unsupported_claim": "",
+        "reason": "The gold answer is NOT_IN_DOCS and the system correctly refused to answer.",
+        "score": 1.0
+      },
+      "models": {
+        "generation": "gemini-3.5-flash-lite",
+        "judge": "gemma-4-31b-it"
+      },
+      "tokens": {
+        "input": 455,
+        "output": 11
+      },
+      "cost_usd": {
+        "generation": 0.000164,
+        "judge": null
+      }
+    }
+  ]
+}

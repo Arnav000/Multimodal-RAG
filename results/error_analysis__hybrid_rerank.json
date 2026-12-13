@@ -1,0 +1,26 @@
+{
+  "config": "hybrid_rerank",
+  "failures": 4,
+  "by_category": {
+    "retrieval_miss": 3,
+    "generation_error": 1,
+    "bad_question": 0
+  },
+  "by_type": {
+    "multi_chunk": {
+      "retrieval_miss": 3,
+      "generation_error": 0,
+      "bad_question": 0
+    },
+    "numeric_table": {
+      "retrieval_miss": 0,
+      "generation_error": 1,
+      "bad_question": 0
+    }
+  },
+  "suggestion_agreement": {
+    "agreed": 3,
+    "total": 4
+  },
+  "question_fixes": []
+}

@@ -1,8 +1,8 @@
 import os
 import shutil
-import psycopg2
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from ingest import process_and_ingest
+from rag import EMBED_MODEL, GENERATION_MODEL, TOP_K, build_context, build_prompt, get_db_connection
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from google import genai
@@ -24,19 +24,6 @@ app.add_middleware(
 # Initialize Gemini Client
 client = genai.Client()
 
-DB_HOST = "localhost"
-DB_NAME = "rag_db"
-DB_USER = "rag_user"
-DB_PASS = "rag_password"
-
-def get_db_connection():
-    return psycopg2.connect(
-        host=DB_HOST,
-        database=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS
-    )
-
 class ChatRequest(BaseModel):
     query: str
 
@@ -52,7 +39,7 @@ class ChatResponse(BaseModel):
 
 def embed_query(query_text: str):
     response = client.models.embed_content(
-        model='gemini-embedding-001',
+        model=EMBED_MODEL,
         contents=query_text,
     )
     return response.embeddings[0].values
@@ -68,67 +55,40 @@ def ask_question(req: ChatRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to embed query: {e}")
 
-    # Step 2: Search PostgreSQL using pgvector (Top 5 matches)
+    # Step 2: The TOP_K nearest text chunks by cosine distance (only text rows have embeddings).
     try:
         conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # We use <=> for cosine distance. 
-        # Similarity = 1 - cosine_distance. 
-        # But we order by distance ascending.
-        # Note: We filter out rows where embedding is NULL (our image rows currently if we rely on true multimodal via vertex).
-        # We'll just search text rows for now to get context, or any row with a vector.
-        
-        cursor.execute(
-            """
-            SELECT content_type, text_content, image_path, source_filename, 
-                   1 - (embedding <=> %s::vector) AS similarity
-            FROM documents
-            WHERE embedding IS NOT NULL
-            ORDER BY embedding <=> %s::vector
-            LIMIT 5;
-            """,
-            (query_vector, query_vector)
-        )
-        
-        results = cursor.fetchall()
-        cursor.close()
-        conn.close()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT content_type, text_content, image_path, source_filename,
+                           1 - (embedding <=> %s::vector) AS similarity
+                    FROM documents
+                    WHERE embedding IS NOT NULL
+                    ORDER BY embedding <=> %s::vector
+                    LIMIT %s;
+                    """,
+                    (query_vector, query_vector, TOP_K),
+                )
+                results = cursor.fetchall()
+        finally:
+            conn.close()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database search failed: {e}")
 
-    # Step 3: Format Context and Images
-    context_texts = []
-    sources = []
-    
-    for i, row in enumerate(results, 1):
-        c_type, text_content, img_path, filename, sim = row
-        
-        if c_type == "text":
-            context_texts.append(f"Source {i} ({filename}):\n{text_content}\n")
-            sources.append(SourceItem(content_type="text", content=text_content, filename=filename, similarity=float(sim)))
-        else:
-            # If we had image vectors, we'd add the image file path to the prompt context for Gemini 1.5/2.5
-            pass
-
-    joined_context = "\n---\n".join(context_texts)
+    # Step 3: Format Context (only text rows have embeddings, so only text rows are returned)
+    sources = [
+        SourceItem(content_type="text", content=text_content, filename=filename, similarity=float(sim))
+        for c_type, text_content, img_path, filename, sim in results
+        if c_type == "text"
+    ]
+    prompt = build_prompt(build_context([(s.filename, s.content) for s in sources]), req.query)
 
     # Step 4: Generate Answer with Gemini
-    prompt = f"""
-You are a helpful assistant answering a user's question based strictly on the provided context retrieved from a database.
-Do not make up facts. If the answer is not in the context, say "I don't know based on the provided documents."
-
-CONTEXT:
-{joined_context}
-
-USER QUESTION:
-{req.query}
-"""
-    
     try:
-        # We use gemini-1.5-flash or gemini-2.5-flash 
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model=GENERATION_MODEL,
             contents=prompt,
         )
         answer = response.text
@@ -140,18 +100,21 @@ USER QUESTION:
 UPLOAD_DIR = "pdfs"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
+# A plain def, so FastAPI runs it in a worker thread: ingestion makes minutes of
+# blocking calls, and inside async def they would stop every other request.
 @app.post("/upload")
-async def upload_pdf(file: UploadFile = File(...)):
-    if not file.filename.endswith(".pdf"):
+def upload_pdf(file: UploadFile = File(...)):
+    # Keep only the last path part, so a name like "../../x.pdf" cannot leave UPLOAD_DIR.
+    filename = os.path.basename((file.filename or "").replace("\\", "/"))
+    if not filename.lower().endswith(".pdf") or filename.lower() == ".pdf":
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-        
-    file_path = os.path.join(UPLOAD_DIR, file.filename)
+
+    file_path = os.path.join(UPLOAD_DIR, filename)
     
     try:
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
             
-        # Run the ingestion process synchronously so the UI waits
         process_and_ingest(file_path)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to process file: {str(e)}")

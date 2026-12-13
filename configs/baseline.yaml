@@ -1,0 +1,20 @@
+# The app exactly as it runs today (values must match rag.py; a test enforces it).
+name: baseline
+parent: null
+change: "the current app, unchanged"
+chunking:
+  unit: chars        # rag.chunk_text splits by characters, not tokens
+  size: 500
+  overlap: 50
+embedding:
+  model: gemini-embedding-001
+retrieval:
+  method: vector     # exact cosine search, same ranking as pgvector `<=>` with no index
+  k: 5
+generation:
+  model: gemini-3.5-flash-lite   # gemini-3.6-flash: free tier allows only 20 requests/day
+  temperature: null  # null = API default; the app sets none
+judge:
+  model: gemma-4-31b-it   # gemini-3.8-flash: free tier allows only 20 requests/day
+  temperature: 0
+  seed: 0

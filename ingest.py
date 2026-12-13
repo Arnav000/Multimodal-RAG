@@ -1,9 +1,8 @@
 import os
 import fitz  # PyMuPDF
-import psycopg2
 from google import genai
-from google.genai import types
 from dotenv import load_dotenv
+from rag import EMBED_MODEL, chunk_text, get_db_connection
 
 load_dotenv()
 
@@ -13,30 +12,7 @@ if "GEMINI_API_KEY" not in os.environ or os.environ["GEMINI_API_KEY"] == "your_g
     print("WARNING: GEMINI_API_KEY is not set properly in .env")
 
 client = genai.Client()
-
-# DB Connection settings
-DB_HOST = "localhost"
-DB_NAME = "rag_db"
-DB_USER = "rag_user"
-DB_PASS = "rag_password"
-
-def create_connection():
-    return psycopg2.connect(
-        host=DB_HOST,
-        database=DB_NAME,
-        user=DB_USER,
-        password=DB_PASS
-    )
-
-def chunk_text(text, chunk_size=500, overlap=50):
-    chunks = []
-    start = 0
-    text_len = len(text)
-    while start < text_len:
-        end = start + chunk_size
-        chunks.append(text[start:end])
-        start += chunk_size - overlap
-    return chunks
+EMBED_BATCH = 100  # chunks per embedding request
 
 def extract_pdf_content(pdf_path, image_output_dir="images"):
     """Extracts text and images from a PDF."""
@@ -46,11 +22,7 @@ def extract_pdf_content(pdf_path, image_output_dir="images"):
     extracted_data = []
     filename = os.path.basename(pdf_path)
     
-    try:
-        doc = fitz.open(pdf_path)
-    except Exception as e:
-        print(f"Failed to open {pdf_path}: {e}")
-        return extracted_data
+    doc = fitz.open(pdf_path)  # raises on an unreadable PDF, so /upload reports the error
 
     for page_num in range(len(doc)):
         page = doc.load_page(page_num)
@@ -86,63 +58,61 @@ def extract_pdf_content(pdf_path, image_output_dir="images"):
 
     return extracted_data
 
-def embed_text(text):
-    response = client.models.embed_content(
-        model='gemini-embedding-001',
-        contents=text,
-    )
-    return response.embeddings[0].values
+def embed_texts(texts):
+    """One vector per text, in order, EMBED_BATCH texts per request."""
+    vectors = []
+    for start in range(0, len(texts), EMBED_BATCH):
+        batch = texts[start:start + EMBED_BATCH]
+        response = client.models.embed_content(model=EMBED_MODEL, contents=batch)
+        if len(response.embeddings) != len(batch):
+            raise RuntimeError(f"asked for {len(batch)} embeddings, got {len(response.embeddings)}")
+        vectors.extend(e.values for e in response.embeddings)
+    return vectors
 
 def process_and_ingest(pdf_path):
+    """Replace this PDF's rows with fresh ones, all or nothing.
+
+    Any failure (unreadable PDF, no text, an embedding call that fails) rolls
+    back and raises, so the database never holds part of a PDF and the caller
+    sees the error. Re-uploading a PDF replaces its rows instead of adding copies.
+    """
     print(f"Processing {pdf_path}...")
     data_items = extract_pdf_content(pdf_path)
-    
-    conn = create_connection()
-    cursor = conn.cursor()
-    
-    for item in data_items:
-        try:
-            if item["type"] == "text":
-                embedding = embed_text(item["content"])
-                cursor.execute(
-                    """
-                    INSERT INTO documents (content_type, text_content, embedding, source_filename)
-                    VALUES (%s, %s, %s, %s)
-                    """,
-                    ("text", item["content"], embedding, item["filename"])
-                )
-                print(f"Inserted text chunk from {item['filename']}")
-                
-            elif item["type"] == "image":
-                print(f"Found image: {item['content']}. NOTE: AI Studio currently primarily supports text-embedding models.")
-                print("For a true multimodal vector database setup, you would use Vertex AI multimodalembedding@001 here.")
-                print("If you have access to a multimodal embedding model via GenAI SDK, you'd embed the image bytes here.")
-                # We will leave the embedding NULL or embed an empty array for now, unless we switch back to captioning.
-                # Since user requested true multimodal but it requires Vertex AI mostly, we'll insert the row without embedding for now, 
-                # or we can use gemini-1.5-flash to caption it as a fallback if true multimodal is not available on their free tier.
-                
-                # We will fall back to captioning for embedding purposes because true multimodal embeddings are gated behind Vertex AI GCS.
-                # But to respect the user's Option B choice, let me just add a placeholder and explain.
-                
-                cursor.execute(
-                    """
-                    INSERT INTO documents (content_type, image_path, source_filename)
-                    VALUES (%s, %s, %s)
-                    """,
-                    ("image", item["content"], item["filename"])
-                )
-                print(f"Inserted image reference from {item['filename']}")
-                
-        except Exception as e:
-            print(f"Error inserting item: {e}")
-            conn.rollback()
-            continue
-            
-        conn.commit()
+    filename = os.path.basename(pdf_path)
+    if not any(item["type"] == "text" for item in data_items):
+        raise ValueError(f"No text found in {filename}; scanned PDFs are not supported.")
 
-    cursor.close()
-    conn.close()
-    print("Ingestion complete.")
+    # Embed before opening the transaction, so no database lock is held during network calls.
+    vectors = iter(embed_texts([item["content"] for item in data_items if item["type"] == "text"]))
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("DELETE FROM documents WHERE source_filename = %s", (filename,))
+            for item in data_items:
+                if item["type"] == "text":
+                    cursor.execute(
+                        """
+                        INSERT INTO documents (content_type, text_content, embedding, source_filename)
+                        VALUES (%s, %s, %s, %s)
+                        """,
+                        ("text", item["content"], next(vectors), filename),
+                    )
+                else:  # Images are stored by path only; they are not embedded yet.
+                    cursor.execute(
+                        """
+                        INSERT INTO documents (content_type, image_path, source_filename)
+                        VALUES (%s, %s, %s)
+                        """,
+                        ("image", item["content"], filename),
+                    )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    print(f"Ingested {len(data_items)} items from {filename}.")
+
 
 if __name__ == "__main__":
     if not os.path.exists("pdfs"):

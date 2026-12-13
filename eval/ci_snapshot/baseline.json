@@ -1,0 +1,38 @@
+{
+  "config": "baseline",
+  "ids": [
+    "dev_03",
+    "dev_04",
+    "dev_05",
+    "dev_09",
+    "dev_10",
+    "dev_14",
+    "dev_17",
+    "dev_18",
+    "dev_20",
+    "dev_23",
+    "dev_25",
+    "dev_26",
+    "dev_27",
+    "dev_30",
+    "dev_31",
+    "dev_32",
+    "dev_33",
+    "dev_35",
+    "dev_39",
+    "dev_42"
+  ],
+  "hit@5": {
+    "hits": 20,
+    "total": 20,
+    "value": 1.0,
+    "display": "20/20 (100.0%)"
+  },
+  "mrr": 0.8916666666666666,
+  "margin_points": 5.0,
+  "created": "2026-12-13T02:35:44+00:00",
+  "git": {
+    "commit": "8d8d27ce3bb4d72c544a96491cadefc8f7100f75",
+    "dirty": true
+  }
+}
