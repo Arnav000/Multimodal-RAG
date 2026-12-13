@@ -1,0 +1,129 @@
+"""The app's upload and ingestion path, with a fake database and fake embeddings."""
+
+import os
+
+os.environ.setdefault("GEMINI_API_KEY", "test-key")  # main and ingest build a client at import
+
+import fitz
+import pytest
+from fastapi.testclient import TestClient
+
+import ingest
+import main
+
+
+class FakeCursor:
+    def __init__(self, log):
+        self.log = log
+
+    def execute(self, sql, params=()):
+        self.log.append((" ".join(sql.split()), params))
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class FakeDB:
+    def __init__(self):
+        self.log, self.commits, self.rollbacks, self.closed = [], 0, 0, False
+
+    def cursor(self):
+        return FakeCursor(self.log)
+
+    def commit(self):
+        self.commits += 1
+
+    def rollback(self):
+        self.rollbacks += 1
+
+    def close(self):
+        self.closed = True
+
+
+@pytest.fixture
+def pdf(tmp_path):
+    path = tmp_path / "notes.pdf"
+    doc = fitz.open()
+    doc.new_page().insert_textbox(fitz.Rect(36, 36, 560, 800), "breadth-first search " * 60)
+    doc.save(path)
+    return path
+
+
+@pytest.fixture
+def db(monkeypatch, tmp_path):
+    fake = FakeDB()
+    monkeypatch.setattr(ingest, "create_connection", lambda: fake)
+    monkeypatch.chdir(tmp_path)  # extracted images go to tmp_path/images
+    return fake
+
+
+def test_reupload_replaces_rows_in_one_transaction(pdf, db, monkeypatch):
+    monkeypatch.setattr(ingest, "embed_text", lambda text: [0.0])
+    ingest.process_and_ingest(str(pdf))
+
+    assert db.log[0] == ("DELETE FROM documents WHERE source_filename = %s", ("notes.pdf",))
+    inserts = [params for sql, params in db.log if sql.startswith("INSERT")]
+    assert len(inserts) >= 2 and all(p[-1] == "notes.pdf" for p in inserts)
+    assert (db.commits, db.rollbacks, db.closed) == (1, 0, True)
+
+
+def test_failed_embedding_rolls_back_and_raises(pdf, db, monkeypatch):
+    calls = []
+
+    def embed(text):
+        calls.append(text)
+        if len(calls) == 2:
+            raise RuntimeError("429 quota")
+        return [0.0]
+
+    monkeypatch.setattr(ingest, "embed_text", embed)
+    with pytest.raises(RuntimeError, match="429"):
+        ingest.process_and_ingest(str(pdf))
+    assert (db.commits, db.rollbacks, db.closed) == (0, 1, True)
+
+
+def test_unreadable_pdf_raises(tmp_path, db):
+    bad = tmp_path / "broken.pdf"
+    bad.write_bytes(b"not a pdf")
+    with pytest.raises(Exception):
+        ingest.process_and_ingest(str(bad))
+    assert db.log == []
+
+
+@pytest.mark.parametrize("name", ["../../evil.pdf", "..\\..\\evil.pdf", "/tmp/evil.pdf"])
+def test_upload_stays_inside_upload_dir(name, tmp_path, monkeypatch):
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir()
+    ingested = []
+    monkeypatch.setattr(main, "UPLOAD_DIR", str(upload_dir))
+    monkeypatch.setattr(main, "process_and_ingest", ingested.append)
+
+    response = TestClient(main.app).post("/upload", files={"file": (name, b"%PDF-1.4", "application/pdf")})
+
+    assert response.status_code == 200
+    assert ingested == [os.path.join(str(upload_dir), "evil.pdf")]
+    assert [p.name for p in tmp_path.rglob("*.pdf")] == ["evil.pdf"]
+
+
+def test_upload_reports_ingest_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "UPLOAD_DIR", str(tmp_path))
+
+    def fail(path):
+        raise RuntimeError("429 quota")
+
+    monkeypatch.setattr(main, "process_and_ingest", fail)
+    response = TestClient(main.app).post("/upload", files={"file": ("a.pdf", b"%PDF-1.4", "application/pdf")})
+    assert response.status_code == 500 and "429 quota" in response.json()["detail"]
+
+
+def test_pdf_without_text_raises(tmp_path, db):
+    blank = tmp_path / "scanned.pdf"
+    doc = fitz.open()
+    doc.new_page()
+    doc.save(blank)
+    with pytest.raises(ValueError, match="No text"):
+        ingest.process_and_ingest(str(blank))
+    assert db.log == []

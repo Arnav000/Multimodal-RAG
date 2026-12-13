@@ -123,10 +123,12 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 @app.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
-    if not file.filename.endswith(".pdf"):
+    # Keep only the last path part, so a name like "../../x.pdf" cannot leave UPLOAD_DIR.
+    filename = os.path.basename((file.filename or "").replace("\\", "/"))
+    if not filename.lower().endswith(".pdf") or filename.lower() == ".pdf":
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
-        
-    file_path = os.path.join(UPLOAD_DIR, file.filename)
+
+    file_path = os.path.join(UPLOAD_DIR, filename)
     
     try:
         with open(file_path, "wb") as buffer:
