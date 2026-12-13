@@ -15,7 +15,7 @@ https://github.com/user-attachments/assets/b9abde3c-690a-4888-b6ee-36525ac3b630
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.12 or newer (the pinned numpy needs 3.12; tested on 3.14, the version CI uses)
 - Docker and Docker Compose (to run the PostgreSQL + pgvector instance)
 - A `.env` file with your Google Gemini API key:
   ```env
