@@ -109,9 +109,9 @@ In every retrieval miss the model said it did not know instead of guessing. The 
 
 ### What I learned
 
-- _TODO_
-- _TODO_
-- _TODO_
+- **The standard upgrades made this system worse, and only the eval showed it.** Hybrid BM25 search and cross-encoder reranking are the usual next steps for RAG. Here they cut dev correctness from 49/50 to 46/50, and reranking more than doubled p95 latency (1.98s to 4.54s). The cause is the corpus: the slides use abbreviations the questions spell out ("BFS" vs "breadth-first search"), so keyword ranks were noise that pushed good vector results out of the top 5. Whether a retrieval technique helps depends on the documents, so I would measure it before shipping it.
+- **The bottleneck is retrieval, and hit@5 overstates how good retrieval is.** 4 of 5 dev failures were retrieval misses, and in each one the model said it didn't know instead of guessing. Page-level hit@5 also counts a hit when any gold page is retrieved, even if the slide holding the key fact is missing: on test_14 the GA mutation slide was retrieved but the next slide, which says why mutation is used, was not. My next step would be slide-aware chunking (one chunk per slide, with its title) and gold labels for the fact itself, not only the page.
+- **An LLM judge needs checking before its numbers mean anything.** Against my own blind labels the judge agreed 73% of the time (Cohen's kappa 0.30). It never passed an answer I marked wrong, but it gave full marks to 6 answers I marked partial. So I report correctness as an upper bound, and I compare configs rather than trusting absolute scores. The same check-before-trust habit showed up in refusals: the dev-tuned refusal threshold came out at 0, because the answer model already refused every unanswerable question on its own.
 
 ### How to reproduce
 
