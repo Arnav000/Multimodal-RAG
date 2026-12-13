@@ -1,5 +1,6 @@
-# Free and fast: unit tests plus a retrieval-only regression gate replayed from
-# committed embeddings (eval/ci_snapshot/). No API key, no LLM judge, no torch.
+# Free and fast: unit tests, the app's SQL against a throwaway pgvector database,
+# and a retrieval-only regression gate replayed from committed embeddings
+# (eval/ci_snapshot/). No API key, no LLM judge, no torch.
 name: eval
 
 on:
@@ -14,6 +15,17 @@ jobs:
   retrieval-gate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16  # same image as docker-compose.yml
+        env:
+          POSTGRES_USER: rag_user
+          POSTGRES_PASSWORD: rag_password
+          POSTGRES_DB: rag_db
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rag_user -d rag_db"
+          --health-interval 2s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
 
@@ -26,8 +38,10 @@ jobs:
       - name: Install pinned dependencies
         run: pip install -r requirements.txt
 
-      - name: Unit tests (fake Gemini client, no network calls to the API)
-        run: python -m pytest eval/tests -q
+      - name: Tests (fake Gemini client; real Postgres for eval/tests/test_postgres.py)
+        env:
+          RAG_TEST_DATABASE_URL: postgresql://rag_user:rag_password@localhost:5432/rag_db
+        run: python -m pytest eval/tests -q -rs
 
       - name: Retrieval regression gate (hit@5 on the fixed dev subset)
         run: python -m eval.ci check
